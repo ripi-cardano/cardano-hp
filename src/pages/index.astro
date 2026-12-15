@@ -72,7 +72,7 @@ if (drep.registeredAt) {
   push(e, 'DRepになった', 'プールの運営に加えて、投票でもカルダノに関わることにしました。', jst(drep.registeredAt, { year: 'numeric', month: 'long' }));
 }
 chain.sort((a, b) => a.epoch - b.epoch);
-chain.push({ epoch: pool.lastEpoch + 1, when: '今日', year: now.getUTCFullYear(), tag: '次のブロック', title: '次は、これから', text: '次のブロックは、これから作ります。よければ、ここから一緒に。', next: true });
+chain.push({ epoch: pool.lastEpoch + 1, when: '今日', year: now.getUTCFullYear(), tag: '次のブロック', title: 'そして、この先へ', text: '次のブロックは、これから作ります。道は、まだ続きます。', next: true });
 
 // The Cardano mark, drawn as a crest of dots (approximate ring layout).
 const crest: { x: number; y: number; r: number }[] = [];
@@ -147,11 +147,66 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
     <nav class="rail" aria-hidden="true">{Array.from({ length: 9 }).map(() => <i></i>)}</nav>
 
     <main id="top">
-      <section class="scene s-gate" data-scene="gate" aria-label="ようこそ">
+      <section class="scene s-gate" data-scene="gate" aria-label="出発">
         <div class="stage">
           <div class="frame">
-            <div class="ly ly-room">
-              <img src={asset('img/room.webp')} srcset={`${asset('img/room-860.webp')} 860w, ${asset('img/room.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 170vw, 80vh" width="1400" height="1768" alt="座敷の縁側に座るりぴ。庭の空に、光る立方体が連なっている墨絵" />
+            <div class="ly ly-gate">
+              <div class="gimg">
+                <img src={asset('img/gate.webp')} srcset={`${asset('img/gate-860.webp')} 860w, ${asset('img/gate.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。開いた門の奥に母屋が見え、屋根の上に光る立方体が連なっている墨絵" fetchpriority="high" />
+                <svg class="path" viewBox="0 0 100 126.3" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 125 C 48.5 116, 51.5 110, 50 104 S 49.4 96, 50 92.5" /></svg>
+                <div class="scan" aria-hidden="true"><i></i></div>
+                <img class="goer" src={asset('img/back.webp')} width="346" height="900" alt="門へ歩いていく、りぴの後ろ姿" />
+              </div>
+            </div>
+            <ul class="g-notes" aria-label="カルダノの技術">
+              <li class="hd"><svg viewBox="-50 -50 100 100" aria-hidden="true">{crest.map((c) => <circle cx={c.x} cy={c.y} r={c.r} />)}</svg>この門が、カルダノです</li>
+              <li>査読つきの研究から作られている</li>
+              {net && <li>世界に約{(Math.round(net.pools / 100) * 100).toLocaleString('ja-JP')}のステークプール</li>}
+              <li>方針は、保有者の投票で決める</li>
+            </ul>
+          </div>
+          <h1 class="g-strips">
+            <span class="st s-a">二〇二一年、この門をくぐりました。</span>
+            <span class="st s-b">それから、ずっと歩いています。</span>
+          </h1>
+          <div class="g-lead">
+            <p class="eyebrow">カルダノのステークプール運営・DRep</p>
+            <p class="t">りぴです。ここまで歩いてきた道を、少しだけ一緒にたどってみてください。</p>
+          </div>
+          <p class="g-hint" aria-hidden="true">一緒に、門の中へ<i></i></p>
+        </div>
+      </section>
+
+      <section class="scene s-chain" data-scene="chain" id="road" style={`--n:${chain.length}`} aria-label="ここまでの道のり">
+        <div class="stage">
+          <div class="c-year num" aria-hidden="true">{chain[0].year}</div>
+          <div class="c-head">
+            <h2>ここまでの道のり</h2>
+            <p>りぴと一緒に、{startYear}年から今日まで歩いてみてください。</p>
+          </div>
+          <ol class="c-track">
+            {chain.map((b, i) => (
+              <li class={`blk ${b.next ? 'next' : ''}`} data-year={b.year}>
+                <div class="node"><Cube size={58} x="6px" y="14px" k={i % 2 ? -1 : 1} depth={0} /><span class="wire"></span></div>
+                <div class="card">
+                  <p class="meta"><span class="when">{b.when}</span><b>{b.tag}</b></p>
+                  <h3>{b.title}</h3>
+                  <p class="tx">{b.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div class="c-bar" aria-hidden="true"><span>{startYear}</span><span class="ln"><i></i></span><span>今日</span>
+            <span class="walker"><img class="wa" src={asset('img/walk-a.webp')} width="348" height="640" alt="" /><img class="wb" src={asset('img/walk-b.webp')} width="349" height="640" alt="" /></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene s-goal" data-scene="goal" id="goal" aria-label="目指す場所">
+        <div class="stage">
+          <div class="frame">
+            <div class="ly ly-world">
+              <img src={asset('img/world.webp')} srcset={`${asset('img/world-860.webp')} 860w, ${asset('img/world.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 170vw, 80vh" width="1400" height="1768" alt="丘の上から、光る立方体の塔が立ち並ぶ城下町を眺めるりぴの後ろ姿。地平線に、カルダノの紋の形をした朝日がのぼっている墨絵" loading="lazy" />
             </div>
             <div class="shoji">
               {['l', 'r'].map((side) => (
@@ -176,36 +231,19 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             <p class="ann s0" aria-hidden="true">奥で、ブロックがつながっています</p>
             {chainMan && <p class="ann s1" aria-hidden="true">カルダノ全体で<small>約{chainMan}万ブロック</small></p>}
             <p class="ann s2" aria-hidden="true">うち{int(total.blocks)}個は<small>りぴのプール</small></p>
-            <div class="ly ly-gate">
-              <div class="gimg">
-                <img src={asset('img/gate.webp')} srcset={`${asset('img/gate-860.webp')} 860w, ${asset('img/gate.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。開いた門の奥に母屋が見え、屋根の上に光る立方体が連なっている墨絵" fetchpriority="high" />
-                <svg class="path" viewBox="0 0 100 126.3" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 125 C 48.5 116, 51.5 110, 50 104 S 49.4 96, 50 92.5" /></svg>
-                <div class="scan" aria-hidden="true"><i></i></div>
-              </div>
-            </div>
-            <ul class="g-notes" aria-label="カルダノの技術">
-              <li class="hd"><svg viewBox="-50 -50 100 100" aria-hidden="true">{crest.map((c) => <circle cx={c.x} cy={c.y} r={c.r} />)}</svg>この門が、カルダノです</li>
-              <li>査読つきの研究から作られている</li>
-              {net && <li>世界に約{(Math.round(net.pools / 100) * 100).toLocaleString('ja-JP')}のステークプール</li>}
-              <li>方針は、保有者の投票で決める</li>
-            </ul>
-            <p class="ann a1" aria-hidden="true">作ったブロック<small>{int(total.blocks)}個</small></p>
-            <p class="ann a2" aria-hidden="true">りぴ<small>プール運営・DRep</small></p>
+            <p class="ann a1" aria-hidden="true">使う人が増える</p>
+            <p class="ann a2" aria-hidden="true">作る人が集まる</p>
             <div class="g-greet card">
-              <h2>ようこそ。りぴです。</h2>
-              <p>{startYear}年から、ここでプールを動かしています。まずは、どんな人間か見ていってください。</p>
+              <h2>ここから先は、一緒に。</h2>
+              <p>こういうカルダノを見たくて、プールを動かし、DRepになりました。委任してもらえると、この先を一緒に進めます。</p>
+              <a class="btn" href="#delegate" data-ev="goal_delegate">委任のしかたを見る <span class="arrow">→</span></a>
             </div>
           </div>
-          <h1 class="g-strips">
-            <span class="st s-a">ようこそ、カルダノへ。</span>
-            <span class="st s-b"><span class="tcy">20</span>秒にひとつ、ブロックが生まれます。</span>
-            <span class="st s-c">そのひとつを、私が作っています。</span>
-          </h1>
-          <div class="g-lead">
-            <p class="eyebrow">カルダノのステークプール運営・DRep</p>
-            <p class="t">りぴです。{startYear}年からプールを動かしています。この12月に、DRepにもなりました。</p>
-          </div>
-          <p class="g-hint" aria-hidden="true">どうぞ、中へ<i></i></p>
+          <p class="g-strips" role="presentation">
+            <span class="st s-a">歩いてきた先に、障子があります。</span>
+            <span class="st s-b">この向こうが、目指している場所。</span>
+            <span class="st s-c">みんなが使う、カルダノです。</span>
+          </p>
         </div>
       </section>
 
@@ -217,7 +255,7 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             <li><span class="k">作ったブロック</span><span class="v">{int(total.blocks)}</span></li>
           </ul>
           <div class="reveal left">
-            <h2>はじめに、<br />少しだけ自己紹介を</h2>
+            <h2>あらためて、<br />少しだけ自己紹介を</h2>
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
           <div class="hello reveal">
@@ -232,30 +270,6 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
               <p class="sig">りぴ<small>ステークプール JSP・RPSP 運営 ／ DRep</small></p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="scene s-chain" data-scene="chain" id="road" style={`--n:${chain.length}`} aria-label="ここまでの道のり">
-        <div class="stage">
-          <div class="c-year num" aria-hidden="true">{chain[0].year}</div>
-          <div class="c-head">
-            <h2>ここまでの道のり</h2>
-            <p>スクロールすると、{startYear}年から今日まで、ブロックがつながっていきます。</p>
-          </div>
-          <ol class="c-track">
-            {chain.map((b, i) => (
-              <li class={`blk ${b.next ? 'next' : ''}`} data-year={b.year}>
-                <div class="node"><Cube size={58} x="6px" y="14px" k={i % 2 ? -1 : 1} depth={0} /><span class="wire"></span></div>
-                <div class="card">
-                  <p class="meta"><span class="when">{b.when}</span><b>{b.tag}</b></p>
-                  <h3>{b.title}</h3>
-                  <p class="tx">{b.text}</p>
-                  {b.next && <a class="btn" href="#delegate" data-ev="chain_delegate">委任のしかたを見る <span class="arrow">→</span></a>}
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div class="c-bar" aria-hidden="true"><span>{startYear}</span><span class="ln"><i></i></span><span>今日</span></div>
         </div>
       </section>
 
@@ -640,9 +654,10 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
         var track = chain.querySelector('.c-track'), blks = [].slice.call(chain.querySelectorAll('.blk'));
         var yearEl = chain.querySelector('.c-year'), cbar = chain.querySelector('.c-bar i'), rail = document.querySelector('.rail');
         var railNodes = [].slice.call(rail.children);
-        var marks = ['.s-gate', '#about', '.s-chain', '#record', '#trust', '#drep', '#delegate', '#recent', '#faq'].map(function (q) { return document.querySelector(q); });
+        var marks = ['.s-gate', '.s-chain', '.s-goal', '#about', '#record', '#trust', '#drep', '#delegate', '#faq'].map(function (q) { return document.querySelector(q); });
         var spin = [].slice.call(document.querySelectorAll('.cube[data-parallax]')).filter(function (c) { return !c.closest('.s-chain'); });
         var liftEl = document.querySelector('.lift'), lastLift = -1;
+        var goal = document.querySelector('.s-goal'), walker = chain.querySelector('.walker'), lastStep = -1, lastWs = -1;
         var M = {}, blkOn = blks.map(function () { return false; }), lastYear = '', lastCur = -2, stuck = null, railShown = null;
         if (reduce) document.documentElement.classList.add('still');
         function top(el) { return el.getBoundingClientRect().top + scrollY; }
@@ -652,6 +667,8 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           M.gateTop = top(gate); M.gateLen = gate.offsetHeight - innerHeight;
           M.chainTop = top(chain); M.chainLen = chain.offsetHeight - innerHeight;
           M.trackMax = Math.max(0, track.scrollWidth - innerWidth);
+          M.goalTop = top(goal); M.goalLen = goal.offsetHeight - innerHeight;
+          M.barW = chain.querySelector('.c-bar .ln').offsetWidth;
           M.blkX = blks.map(function (b) { return b.offsetLeft; });
           M.marks = marks.map(function (m) { return m ? top(m) : Infinity; });
           M.spin = spin.map(function (c) { return top(c); });
@@ -666,27 +683,36 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           var st = y > 24; if (st !== stuck) { stuck = st; head.classList.toggle('is-stuck', st); }
           if (reduce) return;
 
-          // Gate: only while it is on screen.
+          // Departure: walk up to the gate and through it.
           if (y < M.gateTop + M.gateLen + M.vh) {
             var p = clamp((y - M.gateTop) / M.gateLen), g = gate.style;
-g.setProperty('--zoom', (1 + 2.6 * ease(clamp(p / 0.38))).toFixed(3));
-            g.setProperty('--title-o', (1 - clamp(p / 0.05)).toFixed(3));
-            g.setProperty('--path', (1 - clamp((p - 0.01) / 0.22)).toFixed(3));
-            g.setProperty('--scan', win(p, 0.03, 0.08, 0.24, 0.3).toFixed(3));
-            g.setProperty('--notes', win(p, 0.05, 0.09, 0.3, 0.34).toFixed(3));
-            g.setProperty('--gate-o', (1 - clamp((p - 0.32) / 0.08)).toFixed(3));
-            g.setProperty('--st2', ease(clamp((p - 0.36) / 0.04)).toFixed(3));
-            g.setProperty('--mtl', clamp((p - 0.41) / 0.09).toFixed(3));
-            g.setProperty('--mtr', clamp((p - 0.5) / 0.1).toFixed(3));
-            g.setProperty('--s0', win(p, 0.39, 0.42, 0.67, 0.7).toFixed(3));
-            g.setProperty('--s1', win(p, 0.44, 0.47, 0.67, 0.7).toFixed(3));
-            g.setProperty('--s2', win(p, 0.59, 0.62, 0.67, 0.7).toFixed(3));
-            var sh = ease(clamp((p - 0.7) / 0.16));
-            g.setProperty('--shoji', sh.toFixed(3));
-            g.setProperty('--room-s', (1.14 - 0.14 * sh).toFixed(3));
-            g.setProperty('--st3', ease(clamp((p - 0.8) / 0.04)).toFixed(3));
-            g.setProperty('--ann', ease(clamp((p - 0.86) / 0.04)).toFixed(3));
-            g.setProperty('--greet', ease(clamp((p - 0.9) / 0.06)).toFixed(3));
+            g.setProperty('--zoom', (1 + 2.6 * ease(clamp(p / 0.8))).toFixed(3));
+            g.setProperty('--title-o', (1 - clamp(p / 0.06)).toFixed(3));
+            g.setProperty('--path', (1 - clamp((p - 0.01) / 0.4)).toFixed(3));
+            g.setProperty('--scan', win(p, 0.04, 0.1, 0.5, 0.58).toFixed(3));
+            g.setProperty('--notes', win(p, 0.08, 0.14, 0.62, 0.7).toFixed(3));
+            g.setProperty('--st2', ease(clamp((p - 0.42) / 0.06)).toFixed(3));
+            g.setProperty('--go', ease(clamp(p / 0.78)).toFixed(3));
+            g.setProperty('--gate-o', (1 - clamp((p - 0.84) / 0.14)).toFixed(3));
+            var stp = Math.floor(p * 34) % 2;
+            if (stp !== lastStep) { lastStep = stp; gate.classList.toggle('step', !!stp); }
+          }
+
+          // Arrival: the shoji at the end of the road opens onto the place we are heading for.
+          if (goal && y > M.goalTop - M.vh && y < M.goalTop + M.goalLen + M.vh) {
+            var q = clamp((y - M.goalTop) / M.goalLen), o = goal.style;
+            o.setProperty('--mtl', clamp((q - 0.04) / 0.1).toFixed(3));
+            o.setProperty('--mtr', clamp((q - 0.14) / 0.1).toFixed(3));
+            o.setProperty('--s0', win(q, 0.03, 0.06, 0.34, 0.38).toFixed(3));
+            o.setProperty('--s1', win(q, 0.1, 0.13, 0.34, 0.38).toFixed(3));
+            o.setProperty('--s2', win(q, 0.2, 0.23, 0.34, 0.38).toFixed(3));
+            o.setProperty('--st2', ease(clamp((q - 0.26) / 0.05)).toFixed(3));
+            var sh2 = ease(clamp((q - 0.4) / 0.26));
+            o.setProperty('--shoji', sh2.toFixed(3));
+            o.setProperty('--room-s', (1.16 - 0.16 * sh2).toFixed(3));
+            o.setProperty('--st3', ease(clamp((q - 0.66) / 0.05)).toFixed(3));
+            o.setProperty('--ann', ease(clamp((q - 0.74) / 0.05)).toFixed(3));
+            o.setProperty('--greet', ease(clamp((q - 0.84) / 0.08)).toFixed(3));
           }
 
           // Chain: move the strip with one transform; switch a block on only when its state changes.
@@ -694,6 +720,8 @@ g.setProperty('--zoom', (1 + 2.6 * ease(clamp(p / 0.38))).toFixed(3));
             var cp = clamp((y - M.chainTop) / M.chainLen), t = clamp((cp - 0.05) / 0.9), tx = t * M.trackMax;
             track.style.transform = 'translate3d(' + (-tx).toFixed(1) + 'px,0,0)';
             cbar.style.transform = 'scaleX(' + t.toFixed(3) + ')';
+            walker.style.transform = 'translate3d(' + (t * M.barW).toFixed(1) + 'px,0,0)';
+            var ws = Math.floor(tx / 52) % 2; if (ws !== lastWs) { lastWs = ws; walker.classList.toggle('b', !!ws); }
             var started = y > M.chainTop - M.vh * 0.45, year = '';
             for (var i = 0; i < blks.length; i++) {
               var on = started && (M.blkX[i] - tx) < M.vw * 0.72;

@@ -613,3 +613,47 @@ html:not(.js) .lift, html.still .lift { --lift: 1; }
 .lift .lbl::after { content: ''; }
 @media (min-aspect-ratio: 4/5) { .ann.s1 { left: 8%; top: calc(13svh + 46px); } .ann.s2 { left: 8%; top: calc(13svh + 92px); } }
 .tcy { text-combine-upright: all; -webkit-text-combine: horizontal; letter-spacing: 0; }
+
+/* ═════════ the journey: set out → walk the road → arrive ═════════ */
+.s-gate { height: 340svh; background: #f1e6d4; }
+.s-gate .stage { background: linear-gradient(180deg, #f3e7d7 0%, #f1e4d3 100%); }
+.s-gate .g-strips .s-b { --o: var(--st2, 0); }
+/* りぴ walking up the path and in through the gate (inside the zooming picture, so the camera follows) */
+.gimg img.goer { position: absolute; left: 50%; bottom: 1.2%; height: 15%; width: auto; max-width: none; translate: -50% 0; transform-origin: 50% 100%; transform: translateY(calc(var(--go, 0) * -168%)) scale(calc(1 - var(--go, 0) * 0.66)); opacity: calc(1 - (var(--go, 0) - 0.86) * 7); filter: drop-shadow(0 4px 3px rgba(58, 46, 38, 0.3)); will-change: transform; }
+.s-gate.step .gimg img.goer { rotate: 1.2deg; margin-bottom: 0.25%; }
+.s-gate:not(.step) .gimg img.goer { rotate: -1.2deg; }
+.s-chain { z-index: 2; }
+.s-gate + .s-chain { margin-top: 0; }
+
+/* the road: りぴ walks along the bar from 2021 to today */
+.c-bar { bottom: 26px; }
+.c-bar .ln { position: relative; overflow: visible; }
+.c-bar .ln i { border-radius: 99px; }
+.walker { position: absolute; left: calc(var(--walker-x, 0px)); bottom: 12px; width: 0; height: 0; will-change: transform; }
+.c-bar .walker { left: 0; }
+.walker img { position: absolute; left: 0; bottom: 0; height: clamp(96px, 15svh, 150px); width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 3px 2px rgba(58, 46, 38, 0.25)); }
+.walker .wb { visibility: hidden; }
+.walker.b .wa { visibility: hidden; } .walker.b .wb { visibility: visible; translate: -50% -2px; }
+.c-year { bottom: 96px; }
+
+/* arrival */
+.s-goal { height: 440svh; background: #efe2d1; z-index: 2; }
+.s-chain + .s-goal { margin-top: 0; border-radius: 0; box-shadow: none; background: #efe2d1; }
+.s-goal .stage { background: linear-gradient(180deg, #f3e7d7 0%, #ecdfcc 100%); }
+.ly-world img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; transform: scale(var(--room-s, 1.16)); transform-origin: 50% 30%; will-change: transform; }
+.ly-world::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(58, 46, 38, 0.1) 0, transparent 20%, transparent 62%, rgba(58, 46, 38, 0.32) 100%); }
+.s-goal .g-strips .st { font-size: clamp(19px, min(5.4vw, 3svh), 30px); }
+.s-goal .g-greet .btn { margin-top: 14px; width: 100%; }
+.s-goal .ann.a1 { left: 5%; top: 100px; right: auto; }
+.s-goal .ann.a2 { left: 5%; top: 148px; right: auto; }
+.s-goal + .after-gate { margin-top: -34px; }
+@media (min-aspect-ratio: 4/5) {
+  .s-goal .g-strips { left: calc(50% + 40svh + 3vw); }
+  .s-goal .ann.a1 { left: 8%; top: 13svh; } .s-goal .ann.a2 { left: 8%; top: calc(13svh + 46px); }
+}
+html.still .goer, html:not(.js) .goer, html.still .walker, html:not(.js) .walker { display: none; }
+html.still .s-goal .frame, html:not(.js) .s-goal .frame { position: relative; height: 100svh; }
+html.still .s-goal .g-greet, html:not(.js) .s-goal .g-greet { display: block; opacity: 1; transform: none; }
+.gimg img.goer { bottom: 4.5%; height: 16%; }
+.s-gate .g-hint { left: 6%; translate: 0 0; align-items: flex-start; background: none; padding: 0; bottom: 22px; }
+.s-gate .g-hint i { margin-left: 6px; }
