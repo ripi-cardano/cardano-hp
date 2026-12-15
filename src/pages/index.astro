@@ -51,6 +51,29 @@ for (let y = start.getUTCFullYear() + 1; y <= now.getUTCFullYear(); y++) {
   if (x > 0 && x < CW - 30) yearTicks.push({ x: +x.toFixed(1), y });
 }
 
+// ── The road so far: every entry is derived from the on-chain record (epoch = block height here). ──
+const ym = (epoch: number) => jst(new Date(Date.UTC(2020, 6, 29, 21, 44, 51) + (epoch - 208) * 432000000).toISOString(), { year: 'numeric', month: 'long' });
+const yr = (epoch: number) => +jst(new Date(Date.UTC(2020, 6, 29, 21, 44, 51) + (epoch - 208) * 432000000).toISOString(), { year: 'numeric' }).replace('年', '');
+const perEpoch = new Map<number, number>();
+for (const [e, n] of [...pool.series, ...pool2.series] as number[][]) perEpoch.set(e, (perEpoch.get(e) || 0) + n);
+const reached = (target: number) => { let c = 0; for (const e of [...perEpoch.keys()].sort((x, y) => x - y)) { c += perEpoch.get(e)!; if (c >= target) return e; } return null; };
+type Blk = { epoch: number; when: string; year: number; tag: string; title: string; text: string; next?: boolean };
+const chain: Blk[] = [];
+const push = (epoch: number | null, title: string, text: string, when?: string) => { if (epoch) chain.push({ epoch, when: when ?? ym(epoch), year: yr(epoch), tag: `エポック${epoch}`, title, text }); };
+push(pool.firstEpoch, 'プールを立ち上げた', `最初のプール、JSPです。このときの委任者は${pool.firstDelegators === 1 ? '自分ひとり' : `${pool.firstDelegators}人`}。委任は約${Math.round(pool.firstStake / 10000)}万ADAでした。`);
+push(pool.firstBlockEpoch, 'はじめてのブロック', `${pool.series.find((x: number[]) => x[0] === pool.firstBlockEpoch)?.[1] ?? 1}個だけでしたが、自分のプールでちゃんと作れました。`);
+push(pool.deleg100Epoch, '委任者が100人に', '始めて2か月ほどで、100人を超える方が委任してくれました。');
+push(pool2.firstEpoch, '2つ目のプール', '2つ目のプール、RPSPを立ち上げました。');
+for (const [n, t] of [[1000, 'ここまで約1年かかりました。'], [3000, '多い回も少ない回も、止めずに続けてきました。'], [5000, '始めてから4年半。5,000個目です。'], [6000, '2つのプールを合わせて、6,000個を超えました。']] as [number, string][]) {
+  if (total.blocks >= n) push(reached(n), `${n.toLocaleString('ja-JP')}ブロック`, t);
+}
+if (drep.registeredAt) {
+  const e = Math.floor(208 + (new Date(drep.registeredAt).getTime() - Date.UTC(2020, 6, 29, 21, 44, 51)) / 432000000);
+  push(e, 'DRepになった', 'プールの運営に加えて、投票でもカルダノに関わることにしました。', jst(drep.registeredAt, { year: 'numeric', month: 'long' }));
+}
+chain.sort((a, b) => a.epoch - b.epoch);
+chain.push({ epoch: pool.lastEpoch + 1, when: '今日', year: now.getUTCFullYear(), tag: '次のブロック', title: '次は、これから', text: '次のブロックは、これから作ります。よければ、ここから一緒に。', next: true });
+
 const title = 'りぴ｜カルダノのステークプール運営・DRep';
 const desc = `${startYear}年からカルダノのステークプール（JSP・RPSP）を運営している、りぴのサイトです。手数料は0%、これまでに作ったブロックは${int(total.blocks)}。DRepとしては、ADAの価格が上がることをいちばんに考えて投票します。`;
 ---
@@ -87,47 +110,42 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
       <a class="btn sm" href="#delegate" data-ev="nav_delegate">委任のしかた</a>
     </header>
 
-    <main id="top">
-      <div class="hero">
-        <div class="hero-bg" aria-hidden="true">
-          <img src={asset('img/band.webp')} srcset={`${asset('img/band-1100.webp')} 1100w, ${asset('img/band.webp')} 2200w`} sizes="140vw" width="2200" height="733" alt="" data-parallax="0.05" />
-        </div>
-        <Cube size={44} x="9%" y="61%" k={1.2} depth={0.3} />
-        <Cube size={24} x="24%" y="71%" k={-1.6} o={0.75} depth={0.42} />
-        <div class="hero-copy">
-          <p class="eyebrow">カルダノのステークプール運営 ・ DRep</p>
-          <h1>
-            <span class="line"><span>技術はすごい。</span></span>
-            <span class="line"><span>で、価格は？</span></span>
-          </h1>
-          <p class="lead">
-            はじめまして、りぴです。{startYear}年からカルダノのステークプールを運営していて、この12月にDRepにもなりました。いちばん大事にしたいのは、ADAの価格が上がることです。
-          </p>
-          <div class="cta">
-            <a class="btn" href="#delegate" data-ev="hero_delegate">委任のしかたを見る <span class="arrow">→</span></a>
-            <a class="btn ghost" href="#about" data-ev="hero_about">どんな人か知る</a>
-          </div>
-        </div>
-        <div class="hero-art">
-          <img
-            src={asset('img/hero.webp')}
-            srcset={`${asset('img/hero-800.webp')} 800w, ${asset('img/hero.webp')} 1400w`}
-            sizes="(max-width: 759px) 108vw, 46vw"
-            width="1400" height="1768" alt="着物姿のサムライと、山並みの上に連なる光る立方体の墨絵"
-            fetchpriority="high" data-parallax="0.12"
-          />
-        </div>
-        <ul class="hero-facts card">
-          <li><span class="k">プール運営</span><span class="v">{years}<small>年</small>{restMonths > 0 && <Fragment>{restMonths}<small>か月</small></Fragment>}</span></li>
-          <li><span class="k">手数料</span><span class="v">{pool.margin * 100}<small>%</small></span></li>
-          <li><span class="k">作ったブロック</span><span class="v">{int(total.blocks)}</span></li>
-        </ul>
-      </div>
+    <nav class="rail" aria-hidden="true">{Array.from({ length: 9 }).map(() => <i></i>)}</nav>
 
-      <section id="about">
+    <main id="top">
+      <section class="scene s-gate" data-scene="gate" aria-label="ようこそ">
+        <div class="stage">
+          <div class="frame">
+            <div class="ly ly-room">
+              <img src={asset('img/room.webp')} srcset={`${asset('img/room-860.webp')} 860w, ${asset('img/room.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 170vw, 80vh" width="1400" height="1768" alt="座敷の縁側に座るりぴ。庭の空に、光る立方体が連なっている墨絵" />
+            </div>
+            <div class="shoji" aria-hidden="true"><div class="pn l"></div><div class="pn r"></div></div>
+            <div class="ly ly-gate">
+              <img src={asset('img/gate.webp')} srcset={`${asset('img/gate-860.webp')} 860w, ${asset('img/gate.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。開いた門の奥に母屋が見え、屋根の上に光る立方体が連なっている墨絵" fetchpriority="high" />
+            </div>
+            <div class="g-greet card">
+              <h2>ようこそ。りぴです。</h2>
+              <p>動画を見て来てくれた方、ありがとうございます。ゆっくり見ていってください。</p>
+            </div>
+          </div>
+          <h1 class="g-title"><span>技術はすごい。</span><span>で、価格は？</span></h1>
+          <div class="g-lead">
+            <p class="eyebrow">カルダノのステークプール運営・DRep</p>
+            <p class="t">りぴです。{startYear}年からプールを動かしています。DRepとしていちばん大事にしたいのは、ADAの価格が上がることです。</p>
+          </div>
+          <p class="g-hint" aria-hidden="true">どうぞ、中へ<i></i></p>
+        </div>
+      </section>
+
+      <section class="after-gate" id="about">
         <div class="wrap">
+          <ul class="hero-facts card reveal tip">
+            <li><span class="k">プール運営</span><span class="v">{years}<small>年</small>{restMonths > 0 && <Fragment>{restMonths}<small>か月</small></Fragment>}</span></li>
+            <li><span class="k">手数料</span><span class="v">{pool.margin * 100}<small>%</small></span></li>
+            <li><span class="k">作ったブロック</span><span class="v">{int(total.blocks)}</span></li>
+          </ul>
           <div class="reveal left">
-            <h2>YouTubeから来てくれた方へ</h2>
+            <h2>はじめに、<br />少しだけ自己紹介を</h2>
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
           <div class="hello reveal">
@@ -136,13 +154,36 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
               <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" pathLength="100" /></svg>
             </div>
             <div>
-              <p>見に来てくれて、ありがとうございます。動画で話している、りぴです。</p>
               <p>ADAを買ったのは、正直たまたまでした。でも調べていくうちにカルダノを応援したくなって、{startYear}年にステークプールを立てました。それから{years}年{restMonths > 0 ? `${restMonths}か月` : ''}、ずっと動かし続けています。</p>
               <p>本業は、システムの運用と保守です。サーバーを止めずに動かし続けるのが仕事なので、プールの運営はその延長でやっています。</p>
-              <p>このページには、これまでの実績と、委任のしかたをまとめました。数字はごまかしようのないものだけを載せています。</p>
+              <p>このページには、これまでの道のりと、委任のしかたをまとめました。数字はごまかしようのないものだけを載せています。</p>
               <p class="sig">りぴ<small>ステークプール JSP・RPSP 運営 ／ DRep</small></p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="scene s-chain" data-scene="chain" id="road" style={`--n:${chain.length}`} aria-label="ここまでの道のり">
+        <div class="stage">
+          <div class="c-year num" aria-hidden="true">{chain[0].year}</div>
+          <div class="c-head">
+            <h2>ここまでの道のり</h2>
+            <p>スクロールすると、{startYear}年から今日まで、ブロックがつながっていきます。</p>
+          </div>
+          <ol class="c-track">
+            {chain.map((b, i) => (
+              <li class={`blk ${b.next ? 'next' : ''}`} data-year={b.year}>
+                <div class="node"><Cube size={58} x="6px" y="14px" k={i % 2 ? -1 : 1} depth={0} /><span class="wire"></span></div>
+                <div class="card">
+                  <p class="meta"><span class="when">{b.when}</span><b>{b.tag}</b></p>
+                  <h3>{b.title}</h3>
+                  <p class="tx">{b.text}</p>
+                  {b.next && <a class="btn" href="#delegate" data-ev="chain_delegate">委任のしかたを見る <span class="arrow">→</span></a>}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div class="c-bar" aria-hidden="true"><span>{startYear}</span><span class="ln"><i></i></span><span>今日</span></div>
         </div>
       </section>
 
@@ -513,7 +554,53 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             busy = false;
           });
         }
-        addEventListener('scroll', onScroll, { passive: true }); onScroll();
+        // ── Scenes: write each one's progress into CSS variables. ──
+        var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+        var ease = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+        var gate = document.querySelector('.s-gate'), chain = document.querySelector('.s-chain');
+        var track = chain && chain.querySelector('.c-track'), blks = chain ? [].slice.call(chain.querySelectorAll('.blk')) : [];
+        var yearEl = chain && chain.querySelector('.c-year'), rail = document.querySelector('.rail');
+        var railNodes = rail ? [].slice.call(rail.children) : [];
+        var marks = ['.s-gate', '#about', '.s-chain', '#record', '#trust', '#drep', '#delegate', '#recent', '#faq'].map(function (q) { return document.querySelector(q); });
+        if (reduce) document.documentElement.classList.add('still');
+        function prog(el) { var r = el.getBoundingClientRect(), total = el.offsetHeight - innerHeight; return total > 0 ? clamp(-r.top / total) : 0; }
+        function scenes() {
+          if (reduce) return;
+          if (gate) {
+            var p = prog(gate), st = gate.style;
+            st.setProperty('--zoom', (1 + 2.6 * ease(clamp(p / 0.34))).toFixed(3));
+            st.setProperty('--gate-o', (1 - clamp((p - 0.25) / 0.1)).toFixed(3));
+            st.setProperty('--title-o', (1 - clamp(p / 0.1)).toFixed(3));
+            var sh = ease(clamp((p - 0.42) / 0.3));
+            st.setProperty('--shoji', sh.toFixed(3));
+            st.setProperty('--room-s', (1.14 - 0.14 * sh).toFixed(3));
+            st.setProperty('--greet', ease(clamp((p - 0.74) / 0.12)).toFixed(3));
+          }
+          if (chain) {
+            var cp = prog(chain), max = track.scrollWidth - innerWidth;
+            var lead = 0.06, tail = 0.06, t = clamp((cp - lead) / (1 - lead - tail));
+            chain.style.setProperty('--tx', (-t * Math.max(0, max)).toFixed(1) + 'px');
+            chain.style.setProperty('--cp', t.toFixed(3));
+            var inView = chain.getBoundingClientRect().top < innerHeight * 0.55, year = null;
+            blks.forEach(function (b) {
+              var x = b.getBoundingClientRect().left;
+              var on = inView && x < innerWidth * 0.72;
+              b.classList.toggle('on', on);
+              if (on) year = b.dataset.year;
+            });
+            if (year && yearEl.textContent !== year) yearEl.textContent = year;
+          }
+          if (rail) {
+            var mid = innerHeight * 0.5, cur = -1;
+            marks.forEach(function (m, i) { if (m && m.getBoundingClientRect().top <= mid) cur = i; });
+            railNodes.forEach(function (n, i) { n.classList.toggle('on', i < cur); n.classList.toggle('now', i === cur); });
+            rail.style.setProperty('--rp', (cur <= 0 ? 0 : cur / (railNodes.length - 1)).toFixed(3));
+            rail.classList.toggle('show', scrollY > innerHeight * 0.6);
+          }
+        }
+        addEventListener('scroll', function () { onScroll(); scenes(); }, { passive: true });
+        addEventListener('resize', scenes);
+        onScroll(); scenes();
 
         // Copy buttons.
         document.querySelectorAll('.copy').forEach(function (b) {

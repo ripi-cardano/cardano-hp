@@ -49,6 +49,10 @@ async function pool(POOL = POOL_MAIN, full = true) {
     delegators: info.live_delegators,
     saturation: info.live_saturation,
     delegRewards: history.reduce((s, h) => s + Number(h.deleg_rewards || 0), 0) / 1e6,
+    firstStake: Number(history[0].active_stake) / 1e6,
+    firstDelegators: history[0].delegator_cnt,
+    firstBlockEpoch: (history.find((h) => (h.block_cnt || 0) > 0) || {}).epoch_no ?? null,
+    deleg100Epoch: (history.find((h) => h.delegator_cnt >= 100) || {}).epoch_no ?? null,
     series: !full ? undefined : history.map((h) => [h.epoch_no, h.block_cnt || 0]),
     recent: !full ? undefined : history.slice(-8).reverse().map((h) => ({
       epoch: h.epoch_no,
@@ -65,7 +69,13 @@ async function pool(POOL = POOL_MAIN, full = true) {
 async function drep() {
   const [d] = await get('/drep_info', { _drep_ids: [DREP] });
   if (!d) throw new Error('drep not found');
-  return { id: DREP, registered: d.drep_status === 'registered', active: d.active, votingPower: Number(d.amount || 0) / 1e6, delegators: d.live_delegator_count ?? null };
+  let registeredAt = null;
+  try {
+    const ups = await get(`/drep_updates?_drep_id=${DREP}`);
+    const reg = ups.filter((u) => u.action === 'registered').sort((x, y) => x.block_time - y.block_time)[0];
+    if (reg) registeredAt = new Date(reg.block_time * 1000).toISOString();
+  } catch {}
+  return { id: DREP, registeredAt, registered: d.drep_status === 'registered', active: d.active, votingPower: Number(d.amount || 0) / 1e6, delegators: d.live_delegator_count ?? null };
 }
 
 async function videos() {
@@ -82,7 +92,7 @@ async function videos() {
 let prev = {};
 try { prev = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
 const next = { ...prev, channel: CHANNEL };
-for (const [key, fn] of Object.entries({ pool: () => pool(POOL_MAIN, true), pool2: () => pool(POOL2, false), drep, videos })) {
+for (const [key, fn] of Object.entries({ pool: () => pool(POOL_MAIN, true), pool2: () => pool(POOL2, true), drep, videos })) {
   try { next[key] = await fn(); next.updatedAt = { ...(next.updatedAt || {}), [key]: new Date().toISOString() }; console.log(`ok   ${key}`); }
   catch (e) { console.warn(`keep ${key} (previous snapshot): ${e.message}`); }
 }
