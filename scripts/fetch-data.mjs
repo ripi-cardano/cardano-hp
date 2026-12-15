@@ -78,29 +78,12 @@ async function drep() {
   return { id: DREP, registeredAt, registered: d.drep_status === 'registered', active: d.active, votingPower: Number(d.amount || 0) / 1e6, delegators: d.live_delegator_count ?? null };
 }
 
-// Weekly ADA/USD closes since the pool started, from Kraken's public market data.
-async function price() {
-  const res = await fetch('https://api.kraken.com/0/public/OHLC?pair=ADAUSD&interval=10080', { signal: AbortSignal.timeout(30000) });
-  if (!res.ok) throw new Error(`kraken -> ${res.status}`);
-  const j = await res.json();
-  if (j.error && j.error.length) throw new Error(`kraken: ${j.error.join(',')}`);
-  const key = Object.keys(j.result).find((k) => k !== 'last');
-  const from = Date.UTC(2021, 3, 1) / 1000;
-  const rows = j.result[key].filter((r) => r[0] >= from);
-  if (rows.length < 100) throw new Error('price history too short');
-  const peakRow = rows.reduce((m, r) => (+r[2] > +m[2] ? r : m));
-  return {
-    weekly: rows.map((r) => [r[0], +(+r[4]).toFixed(4)]),
-    peak: +(+peakRow[2]).toFixed(2), peakAt: new Date(peakRow[0] * 1000).toISOString(),
-    last: +(+rows.at(-1)[4]).toFixed(3), lastAt: new Date(rows.at(-1)[0] * 1000).toISOString(),
-  };
-}
-
 async function network() {
   const res = await fetch(`${KOIOS}/pool_list?pool_status=eq.registered&select=pool_id_bech32`, { headers: { Prefer: 'count=exact', Range: '0-0' }, signal: AbortSignal.timeout(30000) });
   const total = Number((res.headers.get('content-range') || '').split('/')[1]);
   if (!total) throw new Error('no pool count');
-  return { pools: total };
+  const [tip] = await get('/tip');
+  return { pools: total, blockNo: tip?.block_no ?? null, epochNo: tip?.epoch_no ?? null };
 }
 
 async function videos() {
@@ -117,7 +100,8 @@ async function videos() {
 let prev = {};
 try { prev = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
 const next = { ...prev, channel: CHANNEL };
-for (const [key, fn] of Object.entries({ pool: () => pool(POOL_MAIN, true), pool2: () => pool(POOL2, true), drep, price, network, videos })) {
+delete next.price;
+for (const [key, fn] of Object.entries({ pool: () => pool(POOL_MAIN, true), pool2: () => pool(POOL2, true), drep, network, videos })) {
   try { next[key] = await fn(); next.updatedAt = { ...(next.updatedAt || {}), [key]: new Date().toISOString() }; console.log(`ok   ${key}`); }
   catch (e) { console.warn(`keep ${key} (previous snapshot): ${e.message}`); }
 }

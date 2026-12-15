@@ -605,3 +605,11 @@ html:not(.js) .flip .flip-in, html.still .flip .flip-in { transform: none; displ
 html:not(.js) .flip .back, html.still .flip .back { transform: none; margin-top: 12px; }
 html:not(.js) .stacks .sc { opacity: 1; transform: none; }
 html:not(.js) .lift, html.still .lift { --lift: 1; }
+
+/* shoji: the chain behind the paper (replaces the earlier silhouette) */
+.shoji .pn .mt { bottom: 24%; height: 52%; }
+.ann.s1 { left: 5%; top: 148px; bottom: auto; }
+.ann.s2 { left: 5%; right: auto; top: 196px; bottom: auto; }
+.lift .lbl::after { content: ''; }
+@media (min-aspect-ratio: 4/5) { .ann.s1 { left: 8%; top: calc(13svh + 46px); } .ann.s2 { left: 8%; top: calc(13svh + 92px); } }
+.tcy { text-combine-upright: all; -webkit-text-combine: horizontal; letter-spacing: 0; }

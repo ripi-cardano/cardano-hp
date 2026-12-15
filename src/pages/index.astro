@@ -80,18 +80,18 @@ for (const [count, dist, r, off] of [[6, 11, 5, 0], [6, 22, 3.9, 0], [6, 19, 3, 
   for (let k = 0; k < count; k++) { const a = ((off + (360 / count) * k) * Math.PI) / 180; crest.push({ x: +(Math.cos(a) * dist).toFixed(2), y: +(Math.sin(a) * dist).toFixed(2), r }); }
 }
 
-// ADA price since the pool started, as the silhouette of a mountain range (x: 0–100, y: 0 = top).
-const price = (data as any).price as { weekly: number[][]; peak: number; peakAt: string; last: number; lastAt: string };
-const net = (data as any).network as { pools: number } | undefined;
-const MT_H = 60;
-const maxClose = Math.max(...price.weekly.map((w) => w[1]));
-const mtPts = price.weekly.map((w, k) => [+((k / (price.weekly.length - 1)) * 100).toFixed(2), +(MT_H - (w[1] / maxClose) * (MT_H - 4)).toFixed(2)]);
-const mtRidge = 'M' + mtPts.map((q) => q.join(' ')).join(' L');
-const mtArea = `${mtRidge} L100 ${MT_H} L0 ${MT_H} Z`;
-const peakIdx = price.weekly.reduce((m, w, k) => (w[1] > price.weekly[m][1] ? k : m), 0);
-const peakX = (peakIdx / (price.weekly.length - 1)) * 100;
-const drop = Math.round((1 - price.last / price.peak) * 100);
-const usd = (v: number) => (v >= 1 ? v.toFixed(2) : v.toFixed(2).replace(/^0/, '0'));
+// The chain seen through the shoji: a row of cubes climbing to the right (viewBox 0 0 100 100).
+const net = (data as any).network as { pools: number; blockNo?: number | null } | undefined;
+const shCubes = Array.from({ length: 7 }).map((_, k) => ({ cx: 9 + k * 13.6, cy: 82 - k * 9.5 + (k % 2 ? 3.5 : 0), s: 8 + (k % 3) * 1.8 }));
+const hex = (c: { cx: number; cy: number; s: number }) => {
+  const w = c.s * 0.866, h = c.s / 2;
+  return {
+    top: `${c.cx},${c.cy - c.s} ${c.cx + w},${c.cy - h} ${c.cx},${c.cy} ${c.cx - w},${c.cy - h}`,
+    left: `${c.cx - w},${c.cy - h} ${c.cx},${c.cy} ${c.cx},${c.cy + c.s} ${c.cx - w},${c.cy + h}`,
+    right: `${c.cx + w},${c.cy - h} ${c.cx},${c.cy} ${c.cx},${c.cy + c.s} ${c.cx + w},${c.cy + h}`,
+  };
+};
+const chainMan = net?.blockNo ? Math.round(net.blockNo / 10000).toLocaleString('ja-JP') : null;
 
 // Every block, one square each: per-epoch counts for both pools, from the first epoch to the latest.
 const jMap = new Map<number, number>(pool.series as any), rMap = new Map<number, number>(pool2.series as any);
@@ -109,7 +109,7 @@ const stackMax = Math.max(...recentAsc.map((r: any) => r.blocks), 1);
 const STACK_H = stackMax * CUBE.s + CUBE.t * 2 + 6;
 
 const title = 'りぴ｜カルダノのステークプール運営・DRep';
-const desc = `${startYear}年からカルダノのステークプール（JSP・RPSP）を運営している、りぴのサイトです。手数料は0%、これまでに作ったブロックは${int(total.blocks)}。DRepとしては、ADAの価格が上がることをいちばんに考えて投票します。`;
+const desc = `${startYear}年からカルダノのステークプール（JSP・RPSP）を運営している、りぴのサイトです。手数料は0%、これまでに作ったブロックは${int(total.blocks)}個。ステーキングとDRepへの委任のしかたをまとめています。`;
 ---
 <!doctype html>
 <html lang="ja">
@@ -156,20 +156,26 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             <div class="shoji">
               {['l', 'r'].map((side) => (
                 <div class={`pn ${side}`}>
-                  <svg class="mt" viewBox={`0 0 100 ${MT_H}`} preserveAspectRatio="none" aria-hidden="true">
-                    <defs>
-                      <linearGradient id={`mtfill-${side}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4737" stop-opacity="0.62" /><stop offset="1" stop-color="#8a735f" stop-opacity="0.14" /></linearGradient>
-                      <filter id={`mtblur-${side}`} x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="0.45" /></filter>
-                    </defs>
-                    <path d={mtArea} fill={`url(#mtfill-${side})`} filter={`url(#mtblur-${side})`} />
-                    <path d={mtRidge} fill="none" stroke="#4a392c" stroke-width="0.35" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width:1.4px" />
+                  <svg class="mt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <defs><filter id={`shblur-${side}`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0.5" /></filter></defs>
+                    <polyline points={shCubes.map((c) => `${c.cx},${c.cy}`).join(' ')} fill="none" stroke="#8a735f" stroke-opacity="0.5" style="stroke-width:1.2px" vector-effect="non-scaling-stroke" />
+                    <g filter={`url(#shblur-${side})`}>
+                      {shCubes.map((c) => { const h = hex(c); return (
+                        <g>
+                          <polygon points={h.left} fill="#6b5647" fill-opacity="0.42" />
+                          <polygon points={h.right} fill="#4a392c" fill-opacity="0.5" />
+                          <polygon points={h.top} fill="#a08a74" fill-opacity="0.3" />
+                        </g>
+                      ); })}
+                    </g>
+                    {shCubes.map((c) => <circle cx={c.cx} cy={c.cy} r="1.5" fill="#fff6dc" />)}
                   </svg>
                 </div>
               ))}
             </div>
-            <p class="ann s0" aria-hidden="true">この山の影は、ADAの価格です</p>
-            <p class="ann s1" style={`left:${Math.min(40, Math.max(5, peakX + 3)).toFixed(1)}%`} aria-hidden="true">{jst(price.peakAt, { year: 'numeric', month: 'long' })}<small>{usd(price.peak)}ドル</small></p>
-            <p class="ann s2" aria-hidden="true">いま<small>{usd(price.last)}ドル ・ ピークから −{drop}%</small></p>
+            <p class="ann s0" aria-hidden="true">奥で、ブロックがつながっています</p>
+            {chainMan && <p class="ann s1" aria-hidden="true">カルダノ全体で<small>約{chainMan}万ブロック</small></p>}
+            <p class="ann s2" aria-hidden="true">うち{int(total.blocks)}個は<small>りぴのプール</small></p>
             <div class="ly ly-gate">
               <div class="gimg">
                 <img src={asset('img/gate.webp')} srcset={`${asset('img/gate-860.webp')} 860w, ${asset('img/gate.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。開いた門の奥に母屋が見え、屋根の上に光る立方体が連なっている墨絵" fetchpriority="high" />
@@ -183,7 +189,7 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
               {net && <li>世界に約{(Math.round(net.pools / 100) * 100).toLocaleString('ja-JP')}のステークプール</li>}
               <li>方針は、保有者の投票で決める</li>
             </ul>
-            <p class="ann a1" aria-hidden="true">カルダノのブロックチェーン<small>{int(total.blocks)} ブロック</small></p>
+            <p class="ann a1" aria-hidden="true">作ったブロック<small>{int(total.blocks)}個</small></p>
             <p class="ann a2" aria-hidden="true">りぴ<small>プール運営・DRep</small></p>
             <div class="g-greet card">
               <h2>ようこそ。りぴです。</h2>
@@ -191,9 +197,9 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             </div>
           </div>
           <h1 class="g-strips">
-            <span class="st s-a">技術はすごい。</span>
-            <span class="st s-b">で、価格は？</span>
-            <span class="st s-c">だから、価格をいちばんに。</span>
+            <span class="st s-a">ようこそ、カルダノへ。</span>
+            <span class="st s-b"><span class="tcy">20</span>秒にひとつ、ブロックが生まれます。</span>
+            <span class="st s-c">そのひとつを、私が作っています。</span>
           </h1>
           <div class="g-lead">
             <p class="eyebrow">カルダノのステークプール運営・DRep</p>
@@ -372,14 +378,14 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
           <p class="sec-lead reveal">
-            カルダノは、技術や開発の話ならたくさん聞こえてきます。でも、ADAを持っている側がいちばん気になるのは、やっぱり価格だと思うんです。私もそうです。
+            カルダノの技術は、本当によくできていると思っています。だからこそ、もっと多くの人に使われてほしい。DRepとしては、そこに力を入れます。
           </p>
-          <p class="big reveal">だから、ADAの価格が上がることを、いちばんに考えて投票します。</p>
-          <p class="sec-lead reveal">具体的には、次の4つにつながる提案を後押しします。この4本が、価格を下から持ち上げる柱だと考えています。</p>
+          <p class="big reveal">カルダノを、もっと使われるチェーンに。</p>
+          <p class="sec-lead reveal">具体的には、次の4つにつながる提案を後押しします。この4本が、カルダノのこれからを支える柱だと考えています。</p>
           <div class="lift" aria-hidden="true">
             <div class="load">
               <span class="coin"><svg viewBox="-50 -50 100 100">{crest.map((c) => <circle cx={c.x} cy={c.y} r={c.r} />)}</svg></span>
-              <span class="lbl">ADAの価格</span>
+              <span class="lbl">カルダノのこれから</span>
             </div>
             <div class="pillars">{[1, 2, 3, 4].map((n) => <i><b>{n}</b></i>)}</div>
             <div class="ground"></div>
