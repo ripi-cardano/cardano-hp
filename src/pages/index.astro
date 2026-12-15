@@ -80,6 +80,34 @@ for (const [count, dist, r, off] of [[6, 11, 5, 0], [6, 22, 3.9, 0], [6, 19, 3, 
   for (let k = 0; k < count; k++) { const a = ((off + (360 / count) * k) * Math.PI) / 180; crest.push({ x: +(Math.cos(a) * dist).toFixed(2), y: +(Math.sin(a) * dist).toFixed(2), r }); }
 }
 
+// ADA price since the pool started, as the silhouette of a mountain range (x: 0–100, y: 0 = top).
+const price = (data as any).price as { weekly: number[][]; peak: number; peakAt: string; last: number; lastAt: string };
+const net = (data as any).network as { pools: number } | undefined;
+const MT_H = 60;
+const maxClose = Math.max(...price.weekly.map((w) => w[1]));
+const mtPts = price.weekly.map((w, k) => [+((k / (price.weekly.length - 1)) * 100).toFixed(2), +(MT_H - (w[1] / maxClose) * (MT_H - 4)).toFixed(2)]);
+const mtRidge = 'M' + mtPts.map((q) => q.join(' ')).join(' L');
+const mtArea = `${mtRidge} L100 ${MT_H} L0 ${MT_H} Z`;
+const peakIdx = price.weekly.reduce((m, w, k) => (w[1] > price.weekly[m][1] ? k : m), 0);
+const peakX = (peakIdx / (price.weekly.length - 1)) * 100;
+const drop = Math.round((1 - price.last / price.peak) * 100);
+const usd = (v: number) => (v >= 1 ? v.toFixed(2) : v.toFixed(2).replace(/^0/, '0'));
+
+// Every block, one square each: per-epoch counts for both pools, from the first epoch to the latest.
+const jMap = new Map<number, number>(pool.series as any), rMap = new Map<number, number>(pool2.series as any);
+const fieldJ: number[] = [], fieldR: number[] = [];
+for (let e = pool.firstEpoch; e <= pool.lastEpoch; e++) { fieldJ.push(jMap.get(e) || 0); fieldR.push(rMap.get(e) || 0); }
+// Blocks made in the epoch still in progress are not in the per-epoch history yet; add them as the newest squares.
+fieldJ.push(Math.max(0, pool.blocks - fieldJ.reduce((a, b) => a + b, 0)));
+fieldR.push(Math.max(0, pool2.blocks - fieldR.reduce((a, b) => a + b, 0)));
+const fieldTotal = fieldJ.reduce((a, b) => a + b, 0) + fieldR.reduce((a, b) => a + b, 0);
+
+// Recent epochs as stacks of little cubes (isometric), oldest on the left.
+const recentAsc = [...pool.recent].reverse();
+const CW2 = 40, CUBE = { w: 13, t: 6.5, s: 10 };
+const stackMax = Math.max(...recentAsc.map((r: any) => r.blocks), 1);
+const STACK_H = stackMax * CUBE.s + CUBE.t * 2 + 6;
+
 const title = 'りぴ｜カルダノのステークプール運営・DRep';
 const desc = `${startYear}年からカルダノのステークプール（JSP・RPSP）を運営している、りぴのサイトです。手数料は0%、これまでに作ったブロックは${int(total.blocks)}。DRepとしては、ADAの価格が上がることをいちばんに考えて投票します。`;
 ---
@@ -128,23 +156,33 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             <div class="shoji">
               {['l', 'r'].map((side) => (
                 <div class={`pn ${side}`}>
-                  <svg class="crest" viewBox="-50 -50 100 100" aria-hidden="true">
-                    <defs><filter id={`glow-${side}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.7" /></filter></defs>
-                    <g filter={`url(#glow-${side})`}>{crest.map((c) => <circle cx={c.x} cy={c.y} r={c.r} />)}</g>
+                  <svg class="mt" viewBox={`0 0 100 ${MT_H}`} preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id={`mtfill-${side}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4737" stop-opacity="0.62" /><stop offset="1" stop-color="#8a735f" stop-opacity="0.14" /></linearGradient>
+                      <filter id={`mtblur-${side}`} x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="0.45" /></filter>
+                    </defs>
+                    <path d={mtArea} fill={`url(#mtfill-${side})`} filter={`url(#mtblur-${side})`} />
+                    <path d={mtRidge} fill="none" stroke="#4a392c" stroke-width="0.35" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width:1.4px" />
                   </svg>
-                  <p class="tan">{side === 'r' ? 'ADAの価格を、いちばんに。' : 'そう決めて、DRepになりました。'}</p>
                 </div>
               ))}
             </div>
+            <p class="ann s0" aria-hidden="true">この山の影は、ADAの価格です</p>
+            <p class="ann s1" style={`left:${Math.min(40, Math.max(5, peakX + 3)).toFixed(1)}%`} aria-hidden="true">{jst(price.peakAt, { year: 'numeric', month: 'long' })}<small>{usd(price.peak)}ドル</small></p>
+            <p class="ann s2" aria-hidden="true">いま<small>{usd(price.last)}ドル ・ ピークから −{drop}%</small></p>
             <div class="ly ly-gate">
               <div class="gimg">
                 <img src={asset('img/gate.webp')} srcset={`${asset('img/gate-860.webp')} 860w, ${asset('img/gate.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。開いた門の奥に母屋が見え、屋根の上に光る立方体が連なっている墨絵" fetchpriority="high" />
                 <svg class="path" viewBox="0 0 100 126.3" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 125 C 48.5 116, 51.5 110, 50 104 S 49.4 96, 50 92.5" /></svg>
-                <div class="scan" aria-hidden="true"><i></i><span>JSP・RPSP　稼働 {years}年{restMonths > 0 ? `${restMonths}か月` : ''}</span></div>
+                <div class="scan" aria-hidden="true"><i></i></div>
               </div>
             </div>
-            <p class="g-cap c1 card">カルダノの話は、<br />技術や開発のことばかり。</p>
-            <p class="g-cap c2 card">でも、持っている側が<br />いちばん気になるのは、価格ですよね。</p>
+            <ul class="g-notes" aria-label="カルダノの技術">
+              <li class="hd"><svg viewBox="-50 -50 100 100" aria-hidden="true">{crest.map((c) => <circle cx={c.x} cy={c.y} r={c.r} />)}</svg>この門が、カルダノです</li>
+              <li>査読つきの研究から作られている</li>
+              {net && <li>世界に約{(Math.round(net.pools / 100) * 100).toLocaleString('ja-JP')}のステークプール</li>}
+              <li>方針は、保有者の投票で決める</li>
+            </ul>
             <p class="ann a1" aria-hidden="true">カルダノのブロックチェーン<small>{int(total.blocks)} ブロック</small></p>
             <p class="ann a2" aria-hidden="true">りぴ<small>プール運営・DRep</small></p>
             <div class="g-greet card">
@@ -152,10 +190,14 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
               <p>{startYear}年から、ここでプールを動かしています。まずは、どんな人間か見ていってください。</p>
             </div>
           </div>
-          <h1 class="g-title"><span>技術はすごい。</span><span>で、価格は？</span></h1>
+          <h1 class="g-strips">
+            <span class="st s-a">技術はすごい。</span>
+            <span class="st s-b">で、価格は？</span>
+            <span class="st s-c">だから、価格をいちばんに。</span>
+          </h1>
           <div class="g-lead">
             <p class="eyebrow">カルダノのステークプール運営・DRep</p>
-            <p class="t">りぴです。{startYear}年からプールを動かしています。DRepとしていちばん大事にしたいのは、ADAの価格が上がることです。</p>
+            <p class="t">りぴです。{startYear}年からプールを動かしています。この12月に、DRepにもなりました。</p>
           </div>
           <p class="g-hint" aria-hidden="true">どうぞ、中へ<i></i></p>
         </div>
@@ -250,23 +292,15 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             </li>
           </ul>
 
-          <figure class="panel card reveal tip">
-            <h3>5日ごとに作ってきたブロック（JSP）</h3>
-            <div class="chart-box well">
-              <svg viewBox={`0 0 ${CW} ${CH + 30}`} role="img" aria-label={`${startYear}年から現在までの、5日ごとの生成ブロック数の棒グラフ`}>
-                <defs><linearGradient id="barfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5647" /><stop offset="1" stop-color="#33281f" /></linearGradient></defs>
-                {bars.map((b) => b.h > 0 && <rect class="bar" x={b.x} y={CH - b.h} width={bw.toFixed(2)} height={b.h} rx="0.6" />)}
-                <line class="axis" x1="0" x2={CW} y1={CH + 0.5} y2={CH + 0.5} />
-                {yearTicks.map((t) => (
-                  <Fragment>
-                    <line class="axis" x1={t.x} x2={t.x} y1={CH} y2={CH + 6} />
-                    <text class="yr" x={t.x + 4} y={CH + 24}>{t.y}</text>
-                  </Fragment>
-                ))}
-              </svg>
+          <figure class="panel card reveal tip field">
+            <h3>作ってきたブロックを、1個ずつ並べました</h3>
+            <p class="fcount num"><span id="fcount">{int(fieldTotal)}</span><small>個</small><em id="fyear"></em></p>
+            <div class="well fwrap">
+              <canvas id="field" data-j={JSON.stringify(fieldJ)} data-r={JSON.stringify(fieldR)} data-first={pool.firstEpoch} role="img" aria-label={`これまでに作った${int(fieldTotal)}個のブロックを、1個1マスで並べた図`}></canvas>
             </div>
             <figcaption class="small">
-              棒1本が5日分です。ブロックの数は抽選で決まるので、多い回も少ない回もあります。少なかった回も消さずに出しています。
+              <span class="lg"><i class="j"></i>JSP</span><span class="lg"><i class="r"></i>RPSP</span>
+              マス1つが、実際に作ったブロック1個です。左上が{startYear}年、右下が今日です。
             </figcaption>
           </figure>
 
@@ -304,22 +338,27 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             私も、委任する側としてプールを選んだことがあります。そのとき気になったのが、この3つでした。
           </p>
           <ul class="worries">
-            <li class="worry card reveal tip">
-              <p class="q">手数料を、あとから上げたりしない？</p>
-              <p class="ans">{feesNeverChanged ? `0%のまま、${years}年以上変えていません` : `いまの手数料は${pool.margin * 100}%です`}</p>
-              <p class="d">固定費は{int(pool.fixedCost)} ADAです。{feesNeverChanged && '2つのプールとも、始めた日から一度も変えていません。'}</p>
-            </li>
-            <li class="worry card reveal tip" style="--d:.1s">
-              <p class="q">人が集まりすぎて、報酬が減ったりしない？</p>
-              <p class="ans">まだ上限の{Math.ceil(Math.max(pool.saturation, pool2.saturation))}%ほどです</p>
-              <div class="meter" style={`--w:${Math.max(3, Math.max(pool.saturation, pool2.saturation))}%`}><i></i></div>
-              <p class="d">プールに集まる委任には上限があって、超えると報酬が減ります。JSPは{pool.saturation}%、RPSPは{pool2.saturation}%なので、当分その心配はいりません。</p>
-            </li>
-            <li class="worry card reveal tip" style="--d:.2s">
-              <p class="q">サーバーが止まって、ブロックを作りそこねない？</p>
-              <p class="ans">ここは本業なので、任せてください</p>
-              <p class="d">サーバーを動かし続けるのが、ふだんの仕事です。プールのサーバーも常に監視しています。毎回の結果は、このページの下にそのまま出しています。</p>
-            </li>
+            {[
+              { q: '手数料を、あとから上げたりしない？', a: feesNeverChanged ? `0%のまま、${years}年以上変えていません` : `いまの手数料は${pool.margin * 100}%です`, d: `固定費は${int(pool.fixedCost)} ADAです。${feesNeverChanged ? '2つのプールとも、始めた日から一度も変えていません。' : ''}` },
+              { q: '人が集まりすぎて、報酬が減ったりしない？', a: `まだ上限の${Math.ceil(Math.max(pool.saturation, pool2.saturation))}%ほどです`, d: `プールに集まる委任には上限があって、超えると報酬が減ります。JSPは${pool.saturation}%、RPSPは${pool2.saturation}%なので、当分その心配はいりません。`, meter: Math.max(3, Math.max(pool.saturation, pool2.saturation)) },
+              { q: 'サーバーが止まって、ブロックを作りそこねない？', a: 'ここは本業なので、任せてください', d: 'サーバーを動かし続けるのが、ふだんの仕事です。プールのサーバーも常に監視しています。毎回の結果は、このページの下にそのまま出しています。' },
+            ].map((w, k) => (
+              <li class="flip reveal tip" style={`--d:${k * 0.1}s`} data-flip={k} role="button" tabindex="0" aria-label={`${w.q} 答え：${w.a}`}>
+                <div class="flip-in">
+                  <div class="side front card">
+                    <span class="qn">問{['一', '二', '三'][k]}</span>
+                    <p class="qq">{w.q}</p>
+                    <span class="turn">めくる</span>
+                  </div>
+                  <div class="side back card">
+                    <span class="qn">答え</span>
+                    <p class="ans">{w.a}</p>
+                    {w.meter && <div class="meter" style={`--w:${w.meter}%`}><i></i></div>}
+                    <p class="d">{w.d}</p>
+                  </div>
+                </div>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -336,7 +375,15 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             カルダノは、技術や開発の話ならたくさん聞こえてきます。でも、ADAを持っている側がいちばん気になるのは、やっぱり価格だと思うんです。私もそうです。
           </p>
           <p class="big reveal">だから、ADAの価格が上がることを、いちばんに考えて投票します。</p>
-          <p class="sec-lead reveal">具体的には、次の4つにつながる提案を後押しします。</p>
+          <p class="sec-lead reveal">具体的には、次の4つにつながる提案を後押しします。この4本が、価格を下から持ち上げる柱だと考えています。</p>
+          <div class="lift" aria-hidden="true">
+            <div class="load">
+              <span class="coin"><svg viewBox="-50 -50 100 100">{crest.map((c) => <circle cx={c.x} cy={c.y} r={c.r} />)}</svg></span>
+              <span class="lbl">ADAの価格</span>
+            </div>
+            <div class="pillars">{[1, 2, 3, 4].map((n) => <i><b>{n}</b></i>)}</div>
+            <div class="ground"></div>
+          </div>
           <ol class="pri">
             <li class="card reveal tip"><b>1</b><span>マーケティングを強くする<small>カルダノを、もっと多くの人に知ってもらう</small></span></li>
             <li class="card reveal tip" style="--d:.07s"><b>2</b><span>TVLを増やす<small>カルダノの上に預けられるお金を増やす</small></span></li>
@@ -406,7 +453,28 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           </div>
           <p class="sec-lead reveal">JSPの、直近{pool.recent.length}回分です。良かった回も、いまいちだった回も、そのまま載せています。</p>
           <div class="panel card reveal tip" style="margin-top:30px">
-            <table class="tbl">
+            <svg class="stacks" viewBox={`0 0 ${CW2 * recentAsc.length} ${STACK_H + 34}`} role="img" aria-label="直近の回ごとに作ったブロックを、積み木で表した図">
+              {recentAsc.map((r: any, ci: number) => {
+                const cx = ci * CW2 + CW2 / 2, base = STACK_H;
+                return (
+                  <g>
+                    {Array.from({ length: r.blocks }).map((_, n) => {
+                      const y = base - n * CUBE.s;
+                      return (
+                        <g class="sc" style={`--d:${(ci * 0.08 + n * 0.05).toFixed(2)}s`}>
+                          <polygon points={`${cx - CUBE.w},${y - CUBE.s - CUBE.t} ${cx},${y - CUBE.s} ${cx},${y} ${cx - CUBE.w},${y - CUBE.t}`} fill="#b9a086" />
+                          <polygon points={`${cx + CUBE.w},${y - CUBE.s - CUBE.t} ${cx},${y - CUBE.s} ${cx},${y} ${cx + CUBE.w},${y - CUBE.t}`} fill="#8f775f" />
+                          <polygon points={`${cx},${y - CUBE.s - CUBE.t * 2} ${cx + CUBE.w},${y - CUBE.s - CUBE.t} ${cx},${y - CUBE.s} ${cx - CUBE.w},${y - CUBE.s - CUBE.t}`} fill="#f1e3cb" />
+                        </g>
+                      );
+                    })}
+                    <text class="sn" x={cx} y={base + 16}>{r.blocks}</text>
+                    <text class="se" x={cx} y={base + 30}>{r.epoch}</text>
+                  </g>
+                );
+              })}
+            </svg>
+            <table class="tbl" style="margin-top:22px">
               <thead>
                 <tr><th>回</th><th>期間</th><th class="r">ブロック</th><th class="r wide">委任量</th><th class="r">年利にすると</th></tr>
               </thead>
@@ -492,8 +560,9 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             <a class="btn ghost" href={YT} target="_blank" rel="noopener" data-ev="close_youtube">YouTubeを見る</a>
           </div>
         </div>
-        <div class="band" aria-hidden="true">
-          <img src={asset('img/band.webp')} srcset={`${asset('img/band-1100.webp')} 1100w, ${asset('img/band.webp')} 2200w`} sizes="100vw" width="2200" height="733" alt="" loading="lazy" />
+        <div class="farewell reveal" aria-hidden="true">
+          <img class="bk" src={asset('img/band.webp')} srcset={`${asset('img/band-1100.webp')} 1100w, ${asset('img/band.webp')} 2200w`} sizes="140vw" width="2200" height="733" alt="" loading="lazy" />
+          <img class="fg" src={asset('img/hero-800.webp')} width="800" height="1010" alt="" loading="lazy" />
         </div>
       </section>
     </main>
@@ -567,6 +636,7 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
         var railNodes = [].slice.call(rail.children);
         var marks = ['.s-gate', '#about', '.s-chain', '#record', '#trust', '#drep', '#delegate', '#recent', '#faq'].map(function (q) { return document.querySelector(q); });
         var spin = [].slice.call(document.querySelectorAll('.cube[data-parallax]')).filter(function (c) { return !c.closest('.s-chain'); });
+        var liftEl = document.querySelector('.lift'), lastLift = -1;
         var M = {}, blkOn = blks.map(function () { return false; }), lastYear = '', lastCur = -2, stuck = null, railShown = null;
         if (reduce) document.documentElement.classList.add('still');
         function top(el) { return el.getBoundingClientRect().top + scrollY; }
@@ -579,6 +649,7 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           M.blkX = blks.map(function (b) { return b.offsetLeft; });
           M.marks = marks.map(function (m) { return m ? top(m) : Infinity; });
           M.spin = spin.map(function (c) { return top(c); });
+          M.lift = liftEl ? top(liftEl) : Infinity;
           frame();
         }
         var queued = false;
@@ -592,21 +663,24 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           // Gate: only while it is on screen.
           if (y < M.gateTop + M.gateLen + M.vh) {
             var p = clamp((y - M.gateTop) / M.gateLen), g = gate.style;
-            g.setProperty('--zoom', (1 + 2.6 * ease(clamp(p / 0.36))).toFixed(3));
-            g.setProperty('--title-o', (1 - clamp(p / 0.07)).toFixed(3));
-            g.setProperty('--path', (1 - clamp((p - 0.01) / 0.2)).toFixed(3));
-            g.setProperty('--scan', win(p, 0.03, 0.08, 0.22, 0.28).toFixed(3));
-            g.setProperty('--cap1', win(p, 0.06, 0.1, 0.17, 0.2).toFixed(3));
-            g.setProperty('--cap2', win(p, 0.21, 0.25, 0.32, 0.35).toFixed(3));
-            g.setProperty('--gate-o', (1 - clamp((p - 0.31) / 0.08)).toFixed(3));
-            g.setProperty('--crest', win(p, 0.37, 0.44, 0.76, 0.8).toFixed(3));
-            g.setProperty('--tan1', win(p, 0.4, 0.44, 0.74, 0.78).toFixed(3));
-            g.setProperty('--tan2', win(p, 0.45, 0.49, 0.74, 0.78).toFixed(3));
-            var sh = ease(clamp((p - 0.56) / 0.24));
+g.setProperty('--zoom', (1 + 2.6 * ease(clamp(p / 0.38))).toFixed(3));
+            g.setProperty('--title-o', (1 - clamp(p / 0.05)).toFixed(3));
+            g.setProperty('--path', (1 - clamp((p - 0.01) / 0.22)).toFixed(3));
+            g.setProperty('--scan', win(p, 0.03, 0.08, 0.24, 0.3).toFixed(3));
+            g.setProperty('--notes', win(p, 0.05, 0.09, 0.3, 0.34).toFixed(3));
+            g.setProperty('--gate-o', (1 - clamp((p - 0.32) / 0.08)).toFixed(3));
+            g.setProperty('--st2', ease(clamp((p - 0.36) / 0.04)).toFixed(3));
+            g.setProperty('--mtl', clamp((p - 0.41) / 0.09).toFixed(3));
+            g.setProperty('--mtr', clamp((p - 0.5) / 0.1).toFixed(3));
+            g.setProperty('--s0', win(p, 0.39, 0.42, 0.67, 0.7).toFixed(3));
+            g.setProperty('--s1', win(p, 0.44, 0.47, 0.67, 0.7).toFixed(3));
+            g.setProperty('--s2', win(p, 0.59, 0.62, 0.67, 0.7).toFixed(3));
+            var sh = ease(clamp((p - 0.7) / 0.16));
             g.setProperty('--shoji', sh.toFixed(3));
             g.setProperty('--room-s', (1.14 - 0.14 * sh).toFixed(3));
-            g.setProperty('--ann', ease(clamp((p - 0.8) / 0.06)).toFixed(3));
-            g.setProperty('--greet', ease(clamp((p - 0.86) / 0.08)).toFixed(3));
+            g.setProperty('--st3', ease(clamp((p - 0.8) / 0.04)).toFixed(3));
+            g.setProperty('--ann', ease(clamp((p - 0.86) / 0.04)).toFixed(3));
+            g.setProperty('--greet', ease(clamp((p - 0.9) / 0.06)).toFixed(3));
           }
 
           // Chain: move the strip with one transform; switch a block on only when its state changes.
@@ -629,6 +703,12 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             if (d > -200 && d < M.vh + 200) spin[k].style.setProperty('--turn', ((M.vh - d) * 0.16).toFixed(1) + 'deg');
           }
 
+          // The four pillars push the price up as the section comes through the screen.
+          if (liftEl && y + M.vh > M.lift - 100 && y < M.lift + M.vh) {
+            var lv = +ease(clamp((y + M.vh * 0.82 - M.lift) / (M.vh * 0.5))).toFixed(3);
+            if (lv !== lastLift) { lastLift = lv; liftEl.style.setProperty('--lift', lv); }
+          }
+
           // Edge chain.
           var mid = y + M.vh * 0.5, cur = -1;
           for (var m = 0; m < M.marks.length; m++) if (M.marks[m] <= mid) cur = m;
@@ -644,6 +724,55 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
         addEventListener('load', measure);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
         measure();
+
+        // ── Every block, one square each. Drawn once when it comes into view. ──
+        (function () {
+          var cv = document.getElementById('field'); if (!cv) return;
+          var J = JSON.parse(cv.dataset.j), R = JSON.parse(cv.dataset.r), first = +cv.dataset.first;
+          var N = 0, cum = []; for (var e = 0; e < J.length; e++) { N += J[e] + R[e]; cum.push(N); }
+          var countEl = document.getElementById('fcount'), yearEl2 = document.getElementById('fyear');
+          var ctx = cv.getContext('2d'), cell, cols, drawn = 0, ep = 0, done = false, started = false;
+          var yearOf = function (i) { return new Date(Date.UTC(2020, 6, 29, 21, 44, 51) + (first + i - 208) * 432e6 + 9 * 36e5).getUTCFullYear(); };
+          function setup() {
+            var w = cv.parentNode.clientWidth - 24, dpr = Math.min(2, devicePixelRatio || 1);
+            cell = w < 520 ? 5 : 7; cols = Math.floor(w / cell);
+            var rows = Math.ceil(N / cols);
+            cv.style.width = cols * cell + 'px'; cv.style.height = rows * cell + 'px';
+            cv.width = cols * cell * dpr; cv.height = rows * cell * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawn = 0; ep = 0;
+          }
+          function drawTo(target) {
+            for (; drawn < target; drawn++) {
+              while (drawn >= cum[ep]) ep++;
+              var inEpoch = drawn - (ep ? cum[ep - 1] : 0);
+              ctx.fillStyle = inEpoch < J[ep] ? '#3a2e26' : '#b39a82';
+              ctx.fillRect((drawn % cols) * cell, Math.floor(drawn / cols) * cell, cell - 1, cell - 1);
+            }
+            countEl.textContent = drawn.toLocaleString('ja-JP');
+            yearEl2.textContent = drawn >= N ? '今日まで' : yearOf(ep) + '年';
+          }
+          function run() {
+            if (started) return; started = true;
+            if (reduce) { drawTo(N); done = true; return; }
+            var t0 = performance.now(), dur = 3200;
+            (function tick(t) {
+              var p = Math.min(1, (t - t0) / dur), k = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+              drawTo(Math.round(N * k));
+              if (p < 1) requestAnimationFrame(tick); else done = true;
+            })(t0);
+          }
+          setup(); countEl.textContent = '0';
+          new IntersectionObserver(function (en, o) { if (en[0].isIntersecting) { run(); o.disconnect(); } }, { threshold: 0.35 }).observe(cv);
+          var rz2; addEventListener('resize', function () { clearTimeout(rz2); rz2 = setTimeout(function () { if (!started) return setup(); if (done) { setup(); drawTo(N); } }, 200); });
+        })();
+
+        // ── Question cards: turn over a moment after they arrive; tap to turn back and forth. ──
+        document.querySelectorAll('.flip').forEach(function (f, k) {
+          var toggle = function () { f.classList.toggle('flipped'); };
+          f.addEventListener('click', toggle);
+          f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+          new IntersectionObserver(function (en, o) { if (en[0].isIntersecting) { setTimeout(function () { f.classList.add('flipped'); }, reduce ? 0 : 1500 + k * 700); o.disconnect(); } }, { threshold: 0.6 }).observe(f);
+        });
 
         // Copy buttons.
         document.querySelectorAll('.copy').forEach(function (b) {
