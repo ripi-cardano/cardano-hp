@@ -3,6 +3,15 @@ import data from '../data/site.json';
 import '../styles/site.css';
 
 const { pool, drep } = data;
+const pool2 = (data as any).pool2;
+const pools = [pool, pool2];
+const total = {
+  blocks: pool.blocks + pool2.blocks,
+  rewards: pool.delegRewards + pool2.delegRewards,
+  delegators: pool.delegators + pool2.delegators,
+  stake: pool.liveStake + pool2.liveStake,
+};
+const feesNeverChanged = pool.feeNeverChanged && pool2.feeNeverChanged;
 const videos = (data as any).videos as { id: string; title: string; published: string }[] | undefined;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const asset = (p: string) => base + p;
@@ -41,8 +50,8 @@ for (let y = start.getUTCFullYear() + 1; y <= now.getUTCFullYear(); y++) {
   if (x > 0 && x < CW - 30) yearTicks.push({ x: +x.toFixed(1), y });
 }
 
-const title = 'りぴ｜カルダノ ステークプール JSP・DRep';
-const desc = `${startYM}から運営を続けるカルダノのステークプール JSP と、DRep りぴのサイト。手数料0%、これまでに${int(pool.blocks)}ブロックを生成。ADAの価格上昇を最優先に活動します。`;
+const title = 'りぴ｜カルダノ ステークプール JSP・RPSP／DRep';
+const desc = `${startYM}からカルダノのステークプール（JSP・RPSP）を運営する、DRep りぴのサイト。手数料0%、これまでに${int(total.blocks)}ブロックを生成。ADAの価格上昇を最優先に活動します。`;
 ---
 <!doctype html>
 <html lang="ja">
@@ -80,13 +89,13 @@ const desc = `${startYM}から運営を続けるカルダノのステークプ�
     <main id="top">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">ステークプール JSP ／ DRep りぴ</p>
+          <p class="eyebrow">ステークプール JSP・RPSP ／ DRep りぴ</p>
           <h1>
             <span class="line"><span>ADAの価格を、</span></span>
             <span class="line"><span>最優先に。</span></span>
           </h1>
           <p class="lead">
-            {startYM}から、カルダノのステークプール「JSP」を運営しています。2026年12月からは、DRep（投票の代表者）としても活動しています。
+            {startYM}から、カルダノのステークプールを運営しています（JSP・RPSPの2つ）。2026年12月からは、DRep（投票の代表者）としても活動しています。
           </p>
           <div class="cta">
             <a class="btn" href="#delegate" data-ev="hero_delegate">委任の方法を見る <span class="arrow">→</span></a>
@@ -105,7 +114,7 @@ const desc = `${startYM}から運営を続けるカルダノのステークプ�
         <ul class="hero-facts">
           <li><span class="k">運営</span><span class="v">{years}<small>年</small>{restMonths > 0 && <Fragment>{restMonths}<small>か月</small></Fragment>}</span></li>
           <li><span class="k">手数料</span><span class="v">{pool.margin * 100}<small>%</small></span></li>
-          <li><span class="k">生成ブロック</span><span class="v">{int(pool.blocks)}</span></li>
+          <li><span class="k">生成ブロック</span><span class="v">{int(total.blocks)}</span></li>
         </ul>
       </div>
 
@@ -133,25 +142,45 @@ const desc = `${startYM}から運営を続けるカルダノのステークプ�
             </li>
             <li class="reveal" style="--d:.16s">
               <p class="k">生成したブロック</p>
-              <p class="v num"><span data-count={pool.blocks}>{int(pool.blocks)}</span></p>
-              <p class="n">{pool.epochs}エポックのうち{epochsWithBlocks}エポックで生成</p>
+              <p class="v num"><span data-count={total.blocks}>{int(total.blocks)}</span></p>
+              <p class="n">JSP {int(pool.blocks)} ＋ RPSP {int(pool2.blocks)}</p>
             </li>
             <li class="reveal">
               <p class="k">委任者に渡った報酬の累計</p>
-              <p class="v num">約<span data-count={Math.round(pool.delegRewards / 10000)}>{man(pool.delegRewards)}</span><small>万 ADA</small></p>
-              <p class="n">{int(pool.delegRewards)} ADA</p>
+              <p class="v num">約<span data-count={Math.round(total.rewards / 10000)}>{man(total.rewards)}</span><small>万 ADA</small></p>
+              <p class="n">2プールの合計 {int(total.rewards)} ADA</p>
             </li>
             <li class="reveal" style="--d:.08s">
               <p class="k">委任してくれている人</p>
-              <p class="v num"><span data-count={pool.delegators}>{pool.delegators}</span><small>人</small></p>
-              <p class="n">ウォレットの数です</p>
+              <p class="v num"><span data-count={total.delegators}>{total.delegators}</span><small>人</small></p>
+              <p class="n">2プールの合計。ウォレットの数です</p>
             </li>
             <li class="reveal" style="--d:.16s">
               <p class="k">預かっている委任</p>
-              <p class="v num">約<span data-count={Math.round(pool.liveStake / 10000)}>{man(pool.liveStake)}</span><small>万 ADA</small></p>
+              <p class="v num">約<span data-count={Math.round(total.stake / 10000)}>{int(total.stake / 10000)}</span><small>万 ADA</small></p>
               <p class="n">ADAは各自のウォレットに入ったままです</p>
             </li>
           </ul>
+
+          <div class="pools reveal">
+            <table class="tbl">
+              <thead>
+                <tr><th>プール</th><th>運用開始</th><th class="r">ブロック</th><th class="r wide">委任者</th><th class="r">委任量</th><th class="r wide">手数料</th></tr>
+              </thead>
+              <tbody>
+                {pools.map((p: any) => (
+                  <tr>
+                    <td class="num">{p.ticker}</td>
+                    <td class="date">{jst(p.registeredAt, { year: 'numeric', month: 'long' })}</td>
+                    <td class="num r">{int(p.blocks)}</td>
+                    <td class="r wide">{p.delegators}人</td>
+                    <td class="r">{man(p.liveStake)}万 ADA</td>
+                    <td class="r wide">{p.margin * 100}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <figure class="chart reveal">
             <div class="chart-box">
@@ -167,7 +196,7 @@ const desc = `${startYM}から運営を続けるカルダノのステークプ�
               </svg>
             </div>
             <figcaption class="small">
-              エポック（5日間）ごとに作ったブロックの数。{startYM}から現在まで、棒1本が1エポックです（最大{maxB}個）。
+              JSPがエポック（5日間）ごとに作ったブロックの数。{startYM}から現在まで、棒1本が1エポックです（最大{maxB}個）。
             </figcaption>
           </figure>
           <p class="small reveal" style="margin-top:26px">最終更新：{updated}　／　データ：Koios（カルダノの公開データ）</p>
@@ -188,19 +217,19 @@ const desc = `${startYM}から運営を続けるカルダノのステークプ�
             <li class="worry reveal">
               <p class="q"><b>一</b>手数料が、ある日いきなり上がらないか</p>
               <p class="a">
-                {pool.feeNeverChanged ? `${startYear}年の開始から、一度も変えていません` : `現在の手数料は${pool.margin * 100}%です`}
+                {feesNeverChanged ? `${startYear}年の開始から、一度も変えていません` : `現在の手数料は${pool.margin * 100}%です`}
               </p>
-              <p class="d">手数料（マージン）は{pool.margin * 100}%、固定費は{int(pool.fixedCost)} ADAです。{pool.feeNeverChanged && `${pool.epochs}エポックすべてで同じ設定でした。`}</p>
+              <p class="d">手数料（マージン）は{pool.margin * 100}%、固定費は{int(pool.fixedCost)} ADAです。{feesNeverChanged && '2つのプールとも、開始から全エポックで同じ設定でした。'}</p>
             </li>
             <li class="worry reveal" style="--d:.1s">
               <p class="q"><b>二</b>委任が集まりすぎて、報酬が減らないか</p>
-              <p class="a">上限の{pool.saturation}%。まだ余裕があります</p>
+              <p class="a">上限の{Math.max(pool.saturation, pool2.saturation)}%。まだ余裕があります</p>
               <div class="meter" style={`--w:${Math.max(2, pool.saturation)}%`}><i></i></div>
-              <p class="d">1つのプールに集まる委任には上限があり、超えると報酬が減ります。JSPはその{pool.saturation}%です。</p>
+              <p class="d">1つのプールに集まる委任には上限があり、超えると報酬が減ります。JSPは{pool.saturation}%、RPSPは{pool2.saturation}%です。</p>
             </li>
             <li class="worry reveal" style="--d:.2s">
               <p class="q"><b>三</b>サーバーの不調で、ブロックを作りそこねないか</p>
-              <p class="a">これまでに{int(pool.blocks)}ブロックを生成</p>
+              <p class="a">これまでに{int(total.blocks)}ブロックを生成</p>
               <p class="d">運営者の本業はシステムの運用・保守です。サーバーは常時監視しています。エポックごとの結果は、下の「直近の運用」に出しています。</p>
             </li>
           </ul>
@@ -291,7 +320,7 @@ const desc = `${startYM}から運営を続けるカルダノのステークプ�
             <h2>直近の運用</h2>
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
-          <p class="sec-lead reveal">結果が確定した直近{pool.recent.length}エポックです。良かった回も、そうでなかった回も、そのまま載せています。</p>
+          <p class="sec-lead reveal">JSPの、結果が確定した直近{pool.recent.length}エポックです。良かった回も、そうでなかった回も、そのまま載せています。</p>
           <table class="tbl reveal">
             <thead>
               <tr><th>エポック</th><th>期間</th><th class="r">ブロック</th><th class="r wide">委任量</th><th class="r">年利換算</th></tr>

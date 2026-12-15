@@ -3,7 +3,8 @@
 // network hiccup never breaks the build or blanks the numbers.
 import { readFile, writeFile } from 'node:fs/promises';
 
-const POOL = 'pool1dhf4dt395f0c0ujnscazvzvw73ynzgwvtf5k4y9c907hwjdyaq4';
+const POOL_MAIN = 'pool1dhf4dt395f0c0ujnscazvzvw73ynzgwvtf5k4y9c907hwjdyaq4'; // JSP (public pool, shown in full)
+const POOL2 = 'pool1tj3u8pz6732uy2ut3s90e0j880jyu9j0ve9vtu9zj5xzglhdlqy'; // RPSP (second pool, summary only)
 const DREP = 'drep1ytydwpcwwa7p3ve9s0wthaqdeam8dkysee5anw6p4snk82g276p43';
 const CHANNEL = 'UCBWyk1XiT0qRQwHYuasyv4Q';
 const KOIOS = 'https://api.koios.rest/api/v1';
@@ -23,7 +24,7 @@ async function get(path, body) {
   return res.json();
 }
 
-async function pool() {
+async function pool(POOL = POOL_MAIN, full = true) {
   const [info] = await get('/pool_info', { _pool_bech32_ids: [POOL] });
   const updates = await get(`/pool_updates?_pool_bech32=${POOL}`);
   const history = (await get(`/pool_history?_pool_bech32=${POOL}`)).sort((a, b) => a.epoch_no - b.epoch_no);
@@ -32,7 +33,7 @@ async function pool() {
   const fees = new Set(history.map((h) => `${h.margin}|${h.fixed_cost}`));
   return {
     id: POOL,
-    ticker: info.meta_json?.ticker ?? 'JSP',
+    ticker: info.meta_json?.ticker ?? '',
     walletName: info.meta_json?.name ?? '',
     registeredAt: new Date(first.block_time * 1000).toISOString(),
     firstEpoch: history[0].epoch_no,
@@ -48,8 +49,8 @@ async function pool() {
     delegators: info.live_delegators,
     saturation: info.live_saturation,
     delegRewards: history.reduce((s, h) => s + Number(h.deleg_rewards || 0), 0) / 1e6,
-    series: history.map((h) => [h.epoch_no, h.block_cnt || 0]),
-    recent: history.slice(-8).reverse().map((h) => ({
+    series: !full ? undefined : history.map((h) => [h.epoch_no, h.block_cnt || 0]),
+    recent: !full ? undefined : history.slice(-8).reverse().map((h) => ({
       epoch: h.epoch_no,
       from: epochStart(h.epoch_no).toISOString(),
       to: epochStart(h.epoch_no + 1).toISOString(),
@@ -81,9 +82,9 @@ async function videos() {
 let prev = {};
 try { prev = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
 const next = { ...prev, channel: CHANNEL };
-for (const [key, fn] of Object.entries({ pool, drep, videos })) {
+for (const [key, fn] of Object.entries({ pool: () => pool(POOL_MAIN, true), pool2: () => pool(POOL2, false), drep, videos })) {
   try { next[key] = await fn(); next.updatedAt = { ...(next.updatedAt || {}), [key]: new Date().toISOString() }; console.log(`ok   ${key}`); }
   catch (e) { console.warn(`keep ${key} (previous snapshot): ${e.message}`); }
 }
-if (!next.pool || !next.drep) { console.error('no pool/drep data and no previous snapshot'); process.exit(1); }
+if (!next.pool || !next.pool2 || !next.drep) { console.error('no pool/drep data and no previous snapshot'); process.exit(1); }
 await writeFile(OUT, JSON.stringify(next) + '\n');
