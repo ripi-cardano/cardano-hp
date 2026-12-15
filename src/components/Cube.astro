@@ -1,0 +1,6 @@
+---
+// One translucent cube of the chain motif. It is built from six real faces, so it turns as the page scrolls.
+interface Props { size: number; x: string; y: string; k?: number; o?: number; depth?: number }
+const { size, x, y, k = 1, o = 0.9, depth = 0.2 } = Astro.props;
+---
+<span class="cube" aria-hidden="true" data-parallax={depth} style={`--s:${size}px;--x:${x};--y:${y};--k:${k};--o:${o}`}><i><b></b><b></b><b></b><b></b><b></b><b></b></i></span>

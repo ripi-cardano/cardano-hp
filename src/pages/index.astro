@@ -1,6 +1,7 @@
 ---
 import data from '../data/site.json';
 import '../styles/site.css';
+import Cube from '../components/Cube.astro';
 
 const { pool, drep } = data;
 const pool2 = (data as any).pool2;
@@ -50,8 +51,8 @@ for (let y = start.getUTCFullYear() + 1; y <= now.getUTCFullYear(); y++) {
   if (x > 0 && x < CW - 30) yearTicks.push({ x: +x.toFixed(1), y });
 }
 
-const title = 'りぴ｜カルダノ ステークプール JSP・RPSP／DRep';
-const desc = `${startYM}からカルダノのステークプール（JSP・RPSP）を運営する、DRep りぴのサイト。手数料0%、これまでに${int(total.blocks)}ブロックを生成。ADAの価格上昇を最優先に活動します。`;
+const title = 'りぴ｜カルダノのステークプール運営・DRep';
+const desc = `${startYear}年からカルダノのステークプール（JSP・RPSP）を運営している、りぴのサイトです。手数料は0%、これまでに作ったブロックは${int(total.blocks)}。DRepとしては、ADAの価格が上がることをいちばんに考えて投票します。`;
 ---
 <!doctype html>
 <html lang="ja">
@@ -80,92 +81,135 @@ const desc = `${startYM}からカルダノのステークプール（JSP・RPSP�
 
     <header class="head">
       <a class="brand" href="#top">
-        <img src={asset('img/ripi.webp')} alt="" width="34" height="34" />
-        りぴ <span>JSP</span>
+        <img src={asset('img/ripi.webp')} alt="" width="38" height="38" />
+        りぴ
       </a>
-      <a class="btn sm" href="#delegate" data-ev="nav_delegate">委任する</a>
+      <a class="btn sm" href="#delegate" data-ev="nav_delegate">委任のしかた</a>
     </header>
 
     <main id="top">
       <div class="hero">
+        <div class="hero-bg" aria-hidden="true">
+          <img src={asset('img/band.webp')} srcset={`${asset('img/band-1100.webp')} 1100w, ${asset('img/band.webp')} 2200w`} sizes="140vw" width="2200" height="733" alt="" data-parallax="0.05" />
+        </div>
+        <Cube size={44} x="9%" y="61%" k={1.2} depth={0.3} />
+        <Cube size={24} x="24%" y="71%" k={-1.6} o={0.75} depth={0.42} />
         <div class="hero-copy">
-          <p class="eyebrow">ステークプール JSP・RPSP ／ DRep りぴ</p>
+          <p class="eyebrow">カルダノのステークプール運営 ・ DRep</p>
           <h1>
-            <span class="line"><span>ADAの価格を、</span></span>
-            <span class="line"><span>最優先に。</span></span>
+            <span class="line"><span>技術はすごい。</span></span>
+            <span class="line"><span>で、価格は？</span></span>
           </h1>
           <p class="lead">
-            {startYM}から、カルダノのステークプールを運営しています（JSP・RPSPの2つ）。2026年12月からは、DRep（投票の代表者）としても活動しています。
+            はじめまして、りぴです。{startYear}年からカルダノのステークプールを運営していて、この12月にDRepにもなりました。いちばん大事にしたいのは、ADAの価格が上がることです。
           </p>
           <div class="cta">
-            <a class="btn" href="#delegate" data-ev="hero_delegate">委任の方法を見る <span class="arrow">→</span></a>
-            <a class="btn ghost" href="#record" data-ev="hero_record">これまでの記録</a>
+            <a class="btn" href="#delegate" data-ev="hero_delegate">委任のしかたを見る <span class="arrow">→</span></a>
+            <a class="btn ghost" href="#about" data-ev="hero_about">どんな人か知る</a>
           </div>
         </div>
         <div class="hero-art">
           <img
             src={asset('img/hero.webp')}
             srcset={`${asset('img/hero-800.webp')} 800w, ${asset('img/hero.webp')} 1400w`}
-            sizes="(max-width: 759px) 112vw, 46vw"
+            sizes="(max-width: 759px) 108vw, 46vw"
             width="1400" height="1768" alt="着物姿のサムライと、山並みの上に連なる光る立方体の墨絵"
             fetchpriority="high" data-parallax="0.12"
           />
         </div>
-        <ul class="hero-facts">
-          <li><span class="k">運営</span><span class="v">{years}<small>年</small>{restMonths > 0 && <Fragment>{restMonths}<small>か月</small></Fragment>}</span></li>
+        <ul class="hero-facts card">
+          <li><span class="k">プール運営</span><span class="v">{years}<small>年</small>{restMonths > 0 && <Fragment>{restMonths}<small>か月</small></Fragment>}</span></li>
           <li><span class="k">手数料</span><span class="v">{pool.margin * 100}<small>%</small></span></li>
-          <li><span class="k">生成ブロック</span><span class="v">{int(total.blocks)}</span></li>
+          <li><span class="k">作ったブロック</span><span class="v">{int(total.blocks)}</span></li>
         </ul>
       </div>
 
-      <section id="record">
+      <section id="about">
         <div class="wrap">
           <div class="reveal left">
-            <p class="sec-no">壱</p>
-            <h2>続けてきた記録</h2>
+            <h2>YouTubeから来てくれた方へ</h2>
+            <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
+          </div>
+          <div class="hello reveal">
+            <div class="face">
+              <img src={asset('img/ripi.webp')} alt="りぴのアイコン。髪を結ったサムライの墨絵" width="640" height="640" loading="lazy" />
+              <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" pathLength="100" /></svg>
+            </div>
+            <div>
+              <p>見に来てくれて、ありがとうございます。動画で話している、りぴです。</p>
+              <p>ADAを買ったのは、正直たまたまでした。でも調べていくうちにカルダノを応援したくなって、{startYear}年にステークプールを立てました。それから{years}年{restMonths > 0 ? `${restMonths}か月` : ''}、ずっと動かし続けています。</p>
+              <p>本業は、システムの運用と保守です。サーバーを止めずに動かし続けるのが仕事なので、プールの運営はその延長でやっています。</p>
+              <p>このページには、これまでの実績と、委任のしかたをまとめました。数字はごまかしようのないものだけを載せています。</p>
+              <p class="sig">りぴ<small>ステークプール JSP・RPSP 運営 ／ DRep</small></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tint" id="record">
+        <div class="wrap">
+          <div class="reveal left">
+            <h2>{years}年{restMonths > 0 ? `${restMonths}か月` : ''}、<br />こうやってきました</h2>
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
           <p class="sec-lead reveal">
-            ここにある数字は、すべてカルダノのブロックチェーンに残っている記録です。毎日自動で取り直しています。
+            下の数字は、私が書いたものではありません。カルダノのブロックチェーンに残っている記録を、毎朝そのまま読み込んでいます。
           </p>
 
+          <div class="feature card reveal tip">
+            <p class="k">プールを始めてから</p>
+            <p class="v num">{years}<small>年</small>{restMonths > 0 && <Fragment>{restMonths}<small>か月</small></Fragment>}</p>
+            <p class="n">{startLabel}に登録して、今日まで続けています。</p>
+          </div>
+
           <ul class="stats">
-            <li class="reveal">
-              <p class="k">運用開始</p>
-              <p class="v num">{startYear}<small>年</small></p>
-              <p class="n">{startLabel}に登録（エポック{pool.firstEpoch}）</p>
-            </li>
-            <li class="reveal" style="--d:.08s">
-              <p class="k">運営してきた期間</p>
-              <p class="v num"><span data-count={pool.epochs}>{pool.epochs}</span><small>エポック</small></p>
-              <p class="n">1エポックは5日間。{years}年{restMonths > 0 ? `${restMonths}か月` : ''}です</p>
-            </li>
-            <li class="reveal" style="--d:.16s">
-              <p class="k">生成したブロック</p>
+            <li class="card reveal tip">
+              <p class="k">これまでに作ったブロック</p>
               <p class="v num"><span data-count={total.blocks}>{int(total.blocks)}</span></p>
-              <p class="n">JSP {int(pool.blocks)} ＋ RPSP {int(pool2.blocks)}</p>
+              <p class="n">JSP {int(pool.blocks)}、RPSP {int(pool2.blocks)}</p>
             </li>
-            <li class="reveal">
-              <p class="k">委任者に渡った報酬の累計</p>
+            <li class="card reveal tip" style="--d:.08s">
+              <p class="k">委任してくれた方に届いた報酬</p>
               <p class="v num">約<span data-count={Math.round(total.rewards / 10000)}>{man(total.rewards)}</span><small>万 ADA</small></p>
-              <p class="n">2プールの合計 {int(total.rewards)} ADA</p>
+              <p class="n">2つのプールの合計です</p>
             </li>
-            <li class="reveal" style="--d:.08s">
-              <p class="k">委任してくれている人</p>
+            <li class="card reveal tip" style="--d:.16s">
+              <p class="k">いま委任してくれている方</p>
               <p class="v num"><span data-count={total.delegators}>{total.delegators}</span><small>人</small></p>
-              <p class="n">2プールの合計。ウォレットの数です</p>
+              <p class="n">ウォレットの数で数えています</p>
             </li>
-            <li class="reveal" style="--d:.16s">
-              <p class="k">預かっている委任</p>
+            <li class="card reveal tip" style="--d:.24s">
+              <p class="k">お預かりしている委任</p>
               <p class="v num">約<span data-count={Math.round(total.stake / 10000)}>{int(total.stake / 10000)}</span><small>万 ADA</small></p>
-              <p class="n">ADAは各自のウォレットに入ったままです</p>
+              <p class="n">ADAはみなさんのウォレットに入ったままです</p>
             </li>
           </ul>
 
-          <div class="pools reveal">
-            <table class="tbl">
+          <figure class="panel card reveal tip">
+            <h3>5日ごとに作ってきたブロック（JSP）</h3>
+            <div class="chart-box well">
+              <svg viewBox={`0 0 ${CW} ${CH + 30}`} role="img" aria-label={`${startYear}年から現在までの、5日ごとの生成ブロック数の棒グラフ`}>
+                <defs><linearGradient id="barfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5647" /><stop offset="1" stop-color="#33281f" /></linearGradient></defs>
+                {bars.map((b) => b.h > 0 && <rect class="bar" x={b.x} y={CH - b.h} width={bw.toFixed(2)} height={b.h} rx="0.6" />)}
+                <line class="axis" x1="0" x2={CW} y1={CH + 0.5} y2={CH + 0.5} />
+                {yearTicks.map((t) => (
+                  <Fragment>
+                    <line class="axis" x1={t.x} x2={t.x} y1={CH} y2={CH + 6} />
+                    <text class="yr" x={t.x + 4} y={CH + 24}>{t.y}</text>
+                  </Fragment>
+                ))}
+              </svg>
+            </div>
+            <figcaption class="small">
+              棒1本が5日分です。ブロックの数は抽選で決まるので、多い回も少ない回もあります。少なかった回も消さずに出しています。
+            </figcaption>
+          </figure>
+
+          <div class="panel card reveal tip">
+            <h3>運営しているプール</h3>
+            <table class="tbl" style="margin-top:16px">
               <thead>
-                <tr><th>プール</th><th>運用開始</th><th class="r">ブロック</th><th class="r wide">委任者</th><th class="r">委任量</th><th class="r wide">手数料</th></tr>
+                <tr><th>プール</th><th>始めた時期</th><th class="r">ブロック</th><th class="r wide">委任者</th><th class="r">委任量</th><th class="r wide">手数料</th></tr>
               </thead>
               <tbody>
                 {pools.map((p: any) => (
@@ -181,190 +225,142 @@ const desc = `${startYM}からカルダノのステークプール（JSP・RPSP�
               </tbody>
             </table>
           </div>
-
-          <figure class="chart reveal">
-            <div class="chart-box">
-              <svg viewBox={`0 0 ${CW} ${CH + 30}`} role="img" aria-label={`${startYear}年から現在までの、エポックごとの生成ブロック数の棒グラフ`}>
-                {bars.map((b) => b.h > 0 && <rect class="bar" x={b.x} y={CH - b.h} width={bw.toFixed(2)} height={b.h} />)}
-                <line class="axis" x1="0" x2={CW} y1={CH + 0.5} y2={CH + 0.5} />
-                {yearTicks.map((t) => (
-                  <Fragment>
-                    <line class="axis" x1={t.x} x2={t.x} y1={CH} y2={CH + 6} />
-                    <text class="yr" x={t.x + 4} y={CH + 24}>{t.y}</text>
-                  </Fragment>
-                ))}
-              </svg>
-            </div>
-            <figcaption class="small">
-              JSPがエポック（5日間）ごとに作ったブロックの数。{startYM}から現在まで、棒1本が1エポックです（最大{maxB}個）。
-            </figcaption>
-          </figure>
-          <p class="small reveal" style="margin-top:26px">最終更新：{updated}　／　データ：Koios（カルダノの公開データ）</p>
+          <p class="small reveal" style="margin-top:22px">{updated}の朝に更新。データはKoios（カルダノの公開データ）から取っています。</p>
         </div>
       </section>
 
-      <section class="tint" id="trust">
+      <section id="trust">
         <div class="wrap">
           <div class="reveal left">
-            <p class="sec-no">弐</p>
-            <h2>プール選びの不安に、<br />記録で答えます</h2>
+            <h2>プールを選ぶとき、<br />気になるのはこの3つだと思います</h2>
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
           <p class="sec-lead reveal">
-            どのプールに預けても、長い目で見れば報酬はほぼ同じです。差が出るのは、次の3つが起きたときです。
+            私も、委任する側としてプールを選んだことがあります。そのとき気になったのが、この3つでした。
           </p>
           <ul class="worries">
-            <li class="worry reveal">
-              <p class="q"><b>一</b>手数料が、ある日いきなり上がらないか</p>
-              <p class="a">
-                {feesNeverChanged ? `${startYear}年の開始から、一度も変えていません` : `現在の手数料は${pool.margin * 100}%です`}
-              </p>
-              <p class="d">手数料（マージン）は{pool.margin * 100}%、固定費は{int(pool.fixedCost)} ADAです。{feesNeverChanged && '2つのプールとも、開始から全エポックで同じ設定でした。'}</p>
+            <li class="worry card reveal tip">
+              <p class="q">手数料を、あとから上げたりしない？</p>
+              <p class="ans">{feesNeverChanged ? `0%のまま、${years}年以上変えていません` : `いまの手数料は${pool.margin * 100}%です`}</p>
+              <p class="d">固定費は{int(pool.fixedCost)} ADAです。{feesNeverChanged && '2つのプールとも、始めた日から一度も変えていません。'}</p>
             </li>
-            <li class="worry reveal" style="--d:.1s">
-              <p class="q"><b>二</b>委任が集まりすぎて、報酬が減らないか</p>
-              <p class="a">上限の{Math.max(pool.saturation, pool2.saturation)}%。まだ余裕があります</p>
-              <div class="meter" style={`--w:${Math.max(2, pool.saturation)}%`}><i></i></div>
-              <p class="d">1つのプールに集まる委任には上限があり、超えると報酬が減ります。JSPは{pool.saturation}%、RPSPは{pool2.saturation}%です。</p>
+            <li class="worry card reveal tip" style="--d:.1s">
+              <p class="q">人が集まりすぎて、報酬が減ったりしない？</p>
+              <p class="ans">まだ上限の{Math.ceil(Math.max(pool.saturation, pool2.saturation))}%ほどです</p>
+              <div class="meter" style={`--w:${Math.max(3, Math.max(pool.saturation, pool2.saturation))}%`}><i></i></div>
+              <p class="d">プールに集まる委任には上限があって、超えると報酬が減ります。JSPは{pool.saturation}%、RPSPは{pool2.saturation}%なので、当分その心配はいりません。</p>
             </li>
-            <li class="worry reveal" style="--d:.2s">
-              <p class="q"><b>三</b>サーバーの不調で、ブロックを作りそこねないか</p>
-              <p class="a">これまでに{int(total.blocks)}ブロックを生成</p>
-              <p class="d">運営者の本業はシステムの運用・保守です。サーバーは常時監視しています。エポックごとの結果は、下の「直近の運用」に出しています。</p>
+            <li class="worry card reveal tip" style="--d:.2s">
+              <p class="q">サーバーが止まって、ブロックを作りそこねない？</p>
+              <p class="ans">ここは本業なので、任せてください</p>
+              <p class="d">サーバーを動かし続けるのが、ふだんの仕事です。プールのサーバーも常に監視しています。毎回の結果は、このページの下にそのまま出しています。</p>
             </li>
           </ul>
         </div>
       </section>
 
-      <section id="drep">
+      <section class="tint" id="drep">
+        <Cube size={58} x="78%" y="7%" k={1} depth={0.1} />
+        <Cube size={30} x="68%" y="13%" k={-1.5} o={0.7} depth={0.16} />
         <div class="wrap">
           <div class="reveal left">
-            <p class="sec-no">参</p>
-            <h2>DRepとして、<br />何を優先するか</h2>
+            <h2>DRepとして、<br />やりたいこと</h2>
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
-          <p class="quote reveal">私が最優先に考えるのは、<br />ADAの価格上昇です。</p>
           <p class="sec-lead reveal">
-            カルダノの技術力を、市場での価値につなげる。そのために、投票では次の4つを重く見ます。
+            カルダノは、技術や開発の話ならたくさん聞こえてきます。でも、ADAを持っている側がいちばん気になるのは、やっぱり価格だと思うんです。私もそうです。
           </p>
+          <p class="big reveal">だから、ADAの価格が上がることを、いちばんに考えて投票します。</p>
+          <p class="sec-lead reveal">具体的には、次の4つにつながる提案を後押しします。</p>
           <ol class="pri">
-            <li class="reveal"><b>一</b><span>マーケティングの強化</span></li>
-            <li class="reveal" style="--d:.07s"><b>二</b><span>TVL（預かり資産）の拡大</span></li>
-            <li class="reveal" style="--d:.14s"><b>三</b><span>開発者と新しいユーザーの獲得</span></li>
-            <li class="reveal" style="--d:.21s"><b>四</b><span>ADAの実需の拡大</span></li>
+            <li class="card reveal tip"><b>1</b><span>マーケティングを強くする<small>カルダノを、もっと多くの人に知ってもらう</small></span></li>
+            <li class="card reveal tip" style="--d:.07s"><b>2</b><span>TVLを増やす<small>カルダノの上に預けられるお金を増やす</small></span></li>
+            <li class="card reveal tip" style="--d:.14s"><b>3</b><span>開発者と新しいユーザーを増やす<small>作る人と使う人、両方を呼び込む</small></span></li>
+            <li class="card reveal tip" style="--d:.21s"><b>4</b><span>ADAが実際に使われる場面を増やす<small>持っているだけでなく、使われる通貨にする</small></span></li>
           </ol>
           <p class="small reveal" style="margin-top:22px">
-            DRep（ディーレップ）は、カルダノの方針を決める投票で、ADA保有者の代わりに票を入れる代表者です。{drep.registered && '「りぴ（RIPI）」として登録済みです。'}
+            DRep（ディーレップ）は、カルダノの方針を決める投票で、あなたの代わりに票を入れる人のことです。
           </p>
-        </div>
-        <div class="band reveal" aria-hidden="true">
-          <img src={asset('img/band.webp')} srcset={`${asset('img/band-1100.webp')} 1100w, ${asset('img/band.webp')} 2200w`} sizes="100vw" width="2200" height="733" alt="" loading="lazy" />
         </div>
       </section>
 
-      <section class="tint" id="delegate">
+      <section id="delegate">
         <div class="wrap">
           <div class="reveal left">
-            <p class="sec-no">肆</p>
-            <h2>委任の方法</h2>
+            <h2>委任のしかた</h2>
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
           <p class="sec-lead reveal">
-            委任は2種類あり、別々に選べます。どちらも、ADAがウォレットから出ていくことはありません。
+            委任は2種類あります。片方だけでも大丈夫です。どちらも、ADAがウォレットから出ていくことはありませんし、いつでもやめられます。
           </p>
           <div class="ways">
-            <div class="way reveal">
-              <p class="tag">報酬を受け取る</p>
+            <div class="way card reveal tip">
+              <span class="tag">報酬をもらう</span>
               <h3>ステーキングを委任する</h3>
               <ol class="steps">
-                <li>お使いのカルダノのウォレットで、ステーキングの画面を開きます。</li>
-                <li>「{pool.ticker}」で検索します。{pool.walletName && `「${pool.walletName}」と表示されるのが当プールです。`}</li>
-                <li>委任を選んで、確定します。</li>
+                <li>いつも使っているカルダノのウォレットで、ステーキングの画面を開きます。</li>
+                <li>「{pool.ticker}」で検索します。{pool.walletName && `「${pool.walletName}」という名前で出てきます。`}</li>
+                <li>「委任」を押して、確定します。</li>
               </ol>
-              <div class="idbox">
+              <div class="idbox well">
                 <div><span class="lab">プールID</span><code>{pool.id}</code></div>
                 <button class="copy" type="button" data-copy={pool.id} data-ev="copy_pool">コピー</button>
               </div>
               <ul class="notes">
-                <li>はじめての委任では、登録料として2 ADAを預けます（解除すると戻ります）。別に少額の送金手数料がかかります。</li>
-                <li>報酬が届きはじめるまで、15〜20日ほどかかります。</li>
-                <li>委任先は、いつでも変更・解除できます。</li>
+                <li>はじめて委任するときだけ、登録料として2 ADAを預けます。やめるときに戻ってきます。</li>
+                <li>ほかに、少額の送金手数料がかかります。</li>
+                <li>最初の報酬が届くまでは、15〜20日ほどかかります。</li>
               </ul>
             </div>
-            <div class="way reveal" style="--d:.1s">
-              <p class="tag">投票を任せる</p>
-              <h3>DRepに投票権を委任する</h3>
+            <div class="way card reveal tip" style="--d:.1s">
+              <span class="tag">投票をまかせる</span>
+              <h3>DRepに委任する</h3>
               <ol class="steps">
-                <li>GovTool（カルダノの投票用サイト）を開き、ウォレットをつなぎます。</li>
-                <li>DRepの一覧で「RIPI」を検索するか、下のIDを貼り付けます。</li>
-                <li>委任を選んで、確定します。</li>
+                <li>GovTool（カルダノの投票用のサイト）を開いて、ウォレットをつなぎます。</li>
+                <li>DRepの一覧で「RIPI」を探すか、下のIDを貼り付けます。</li>
+                <li>「委任」を押して、確定します。</li>
               </ol>
-              <div class="idbox">
+              <div class="idbox well">
                 <div><span class="lab">DRep ID</span><code>{drep.id}</code></div>
                 <button class="copy" type="button" data-copy={drep.id} data-ev="copy_drep">コピー</button>
               </div>
               <a class="btn" href={GOV} target="_blank" rel="noopener" data-ev="open_govtool">GovToolを開く <span class="arrow">→</span></a>
               <ul class="notes">
-                <li>投票権の委任で、ADAの送金やステーキング先の変更が必要になることはありません。</li>
-                <li>委任先は、いつでも変更できます。</li>
+                <li>ADAを送る必要はありません。ステーキングの委任先も、いまのままで大丈夫です。</li>
               </ul>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="recent">
+      <section class="tint" id="recent">
         <div class="wrap">
           <div class="reveal left">
-            <p class="sec-no">伍</p>
-            <h2>直近の運用</h2>
+            <h2>最近の結果</h2>
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
-          <p class="sec-lead reveal">JSPの、結果が確定した直近{pool.recent.length}エポックです。良かった回も、そうでなかった回も、そのまま載せています。</p>
-          <table class="tbl reveal">
-            <thead>
-              <tr><th>エポック</th><th>期間</th><th class="r">ブロック</th><th class="r wide">委任量</th><th class="r">年利換算</th></tr>
-            </thead>
-            <tbody>
-              {pool.recent.map((r: any) => (
-                <tr>
-                  <td class="num">{r.epoch}</td>
-                  <td class="date">{jst(r.from, { month: 'numeric', day: 'numeric' })}〜{jst(r.to, { month: 'numeric', day: 'numeric' })}</td>
-                  <td class="num r">{r.blocks}</td>
-                  <td class="r wide">{man(r.stake)}万 ADA</td>
-                  <td class="num r">{r.ros.toFixed(2)}<small style="font-size:.7em">%</small></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p class="small reveal" style="margin-top:14px">
-            ブロックの割り当ては抽選で決まるため、エポックごとに増減します。年利換算は、そのエポックの報酬が1年続いた場合の値です。
+          <p class="sec-lead reveal">JSPの、直近{pool.recent.length}回分です。良かった回も、いまいちだった回も、そのまま載せています。</p>
+          <div class="panel card reveal tip" style="margin-top:30px">
+            <table class="tbl">
+              <thead>
+                <tr><th>回</th><th>期間</th><th class="r">ブロック</th><th class="r wide">委任量</th><th class="r">年利にすると</th></tr>
+              </thead>
+              <tbody>
+                {pool.recent.map((r: any) => (
+                  <tr>
+                    <td class="num">{r.epoch}</td>
+                    <td class="date">{jst(r.from, { month: 'numeric', day: 'numeric' })}〜{jst(r.to, { month: 'numeric', day: 'numeric' })}</td>
+                    <td class="num r">{r.blocks}</td>
+                    <td class="r wide">{man(r.stake)}万 ADA</td>
+                    <td class="num r">{r.ros.toFixed(2)}<small style="font-size:.7em">%</small></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="small reveal" style="margin-top:16px">
+            「回」はエポック（5日間のひと区切り）の番号です。「年利にすると」は、その回の報酬が1年続いたらどのくらいになるかの目安です。
           </p>
-        </div>
-      </section>
-
-      <section class="tint" id="about">
-        <div class="wrap">
-          <div class="reveal left">
-            <p class="sec-no">陸</p>
-            <h2>運営者</h2>
-            <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
-          </div>
-          <div class="op reveal">
-            <div class="enso">
-              <img src={asset('img/ripi.webp')} alt="りぴのアイコン。髪を結ったサムライの墨絵" width="640" height="640" loading="lazy" />
-              <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" pathLength="100" /></svg>
-            </div>
-            <div>
-              <p class="role">ステークプール運営者 ／ DRep</p>
-              <h3>りぴ（RIPI）</h3>
-              <div class="body">
-                <p>フリーランスで、システムの運用・保守とプロジェクトマネジメントを仕事にしています。会計システムやeラーニングシステムの運用・保守開発に7年ほど携わってきました。</p>
-                <p>プールの運営で大切にしているのは、透明性です。ステーキングは、運営者と委任者の信頼関係が長く続いてこそ成り立つと考えています。だから、プールの状況は隠さずに出します。</p>
-              </div>
-              <a class="btn ghost" style="margin-top:22px" href={YT} target="_blank" rel="noopener" data-ev="open_youtube">YouTubeで話を聞く <span class="arrow">→</span></a>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -372,60 +368,62 @@ const desc = `${startYM}からカルダノのステークプール（JSP・RPSP�
         <section id="videos">
           <div class="wrap">
             <div class="reveal left">
-              <p class="sec-no">漆</p>
-              <h2>最近の動画</h2>
+              <h2>YouTubeで話しています</h2>
               <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
             </div>
             <div class="videos">
               {videos.map((v, i) => (
-                <a class="video reveal" style={`--d:${i * 0.08}s`} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener" data-ev="open_video">
+                <a class="video card reveal tip" style={`--d:${i * 0.08}s`} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener" data-ev="open_video">
                   <div class="th"><img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" /></div>
-                  <p class="t">{v.title}</p>
-                  <p class="dt">{jst(v.published, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                  <div class="tx">
+                    <p class="t">{v.title}</p>
+                    <p class="dt">{jst(v.published, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                  </div>
                 </a>
               ))}
             </div>
+            <p class="reveal" style="margin-top:26px"><a class="btn ghost" href={YT} target="_blank" rel="noopener" data-ev="open_youtube">チャンネルを見る <span class="arrow">→</span></a></p>
           </div>
         </section>
       )}
 
-      <section id="faq">
+      <section id="faq" class={videos && videos.length > 0 ? 'tint' : ''}>
         <div class="wrap">
           <div class="reveal left">
-            <p class="sec-no">{videos && videos.length > 0 ? '捌' : '漆'}</p>
-            <h2>よくある質問</h2>
+            <h2>よく聞かれること</h2>
             <svg class="brush" viewBox="0 0 92 12" aria-hidden="true"><path d="M3 7 C 22 2, 48 10, 89 5" /></svg>
           </div>
-          <div class="faq reveal">
-            <details>
-              <summary>委任すると、ADAはウォレットからなくなりますか</summary>
-              <p>なくなりません。委任で渡すのは「ブロックを作る権利」だけで、ADAそのものは送金されず、ご自身のウォレットに入ったままです。運営者がADAを動かすことはできません。</p>
+          <div class="faq">
+            <details class="card reveal">
+              <summary>委任したら、ADAを取られたりしませんか？</summary>
+              <p>取られません。委任で渡すのは「ブロックを作る権利」だけで、ADAそのものはあなたのウォレットから動きません。私の側からADAを動かすことは、仕組みとしてできません。</p>
             </details>
-            <details>
-              <summary>委任している間も、ADAを送ったり売ったりできますか</summary>
-              <p>できます。カルダノのステーキングにはロック期間がありません。いつでも自由に動かせます。</p>
+            <details class="card reveal">
+              <summary>委任している間、ADAは売れなくなりますか？</summary>
+              <p>いつでも売れますし、送れます。カルダノのステーキングにはロック期間がありません。</p>
             </details>
-            <details>
-              <summary>費用はかかりますか</summary>
-              <p>はじめての委任で、登録料として2 ADAを預けます。これは委任を解除すると戻ります。そのほかに、少額の送金手数料がかかります。</p>
+            <details class="card reveal">
+              <summary>いま別のプールに委任しています。乗り換えは面倒ですか？</summary>
+              <p>ウォレットで委任先を選び直すだけです。乗り換えのあいだも、報酬は途切れずに届きます。</p>
             </details>
-            <details>
-              <summary>ステーキングとDRepへの委任は、両方しないといけませんか</summary>
-              <p>別々のものなので、片方だけでも構いません。ステーキングは報酬を受け取るためのもの、DRepへの委任は投票を任せるためのものです。DRepだけを当方にして、ステーキングは別のプールのままにすることもできます。</p>
+            <details class="card reveal">
+              <summary>ステーキングとDRep、両方やらないとダメですか？</summary>
+              <p>片方だけで大丈夫です。ステーキングは別のプールのままで、DRepだけ任せてもらうこともできます。</p>
             </details>
-            <details>
-              <summary>報酬はいつ受け取れますか</summary>
-              <p>報酬は1エポック（5日間）ごとに支払われます。委任してから最初の報酬が届くまでは、15〜20日ほどかかります。その後は5日ごとに自動で届きます。</p>
+            <details class="card reveal">
+              <summary>お金はかかりますか？</summary>
+              <p>はじめて委任するときに、登録料として2 ADAを預けます。これは、委任をやめると戻ってきます。あとは、少額の送金手数料だけです。</p>
             </details>
           </div>
         </div>
       </section>
 
-      <section class="close tint">
+      <section class={`close ${videos && videos.length > 0 ? '' : 'tint'}`}>
         <div class="wrap">
-          <h2 class="reveal">記録を見て、決めてください。</h2>
+          <h2 class="reveal">ここまで読んでくれて、<br />ありがとうございます。</h2>
+          <p class="msg reveal">数字を見て「この人になら任せてもいいかな」と思ってもらえたら、委任してもらえるとうれしいです。</p>
           <div class="cta reveal">
-            <a class="btn" href="#delegate" data-ev="close_delegate">委任の方法を見る <span class="arrow">→</span></a>
+            <a class="btn" href="#delegate" data-ev="close_delegate">委任のしかたを見る <span class="arrow">→</span></a>
             <a class="btn ghost" href={YT} target="_blank" rel="noopener" data-ev="close_youtube">YouTubeを見る</a>
           </div>
         </div>
@@ -437,14 +435,14 @@ const desc = `${startYM}からカルダノのステークプール（JSP・RPSP�
 
     <footer>
       <div class="wrap">
-        <p class="serif" style="font-size:18px;letter-spacing:.1em;font-weight:700">りぴ ／ JSP</p>
+        <p class="serif" style="font-size:18px;letter-spacing:.1em;font-weight:700">りぴ</p>
         <p class="links" style="margin-top:14px">
           <a href={YT} target="_blank" rel="noopener">YouTube</a>
           <a href={GOV} target="_blank" rel="noopener">GovTool</a>
           <a href="https://github.com/ripi-cardano" target="_blank" rel="noopener">GitHub</a>
         </p>
         <p class="fine">
-          このサイトは、投資の勧誘を目的としたものではありません。ステーキングの報酬やADAの価格を保証するものではなく、過去の記録は将来の結果を約束しません。<br />
+          このサイトは、投資をすすめるためのものではありません。ステーキングの報酬やADAの価格を約束するものでもありません。これまでの実績が、この先も続くとは限りません。<br />
           © {now.getUTCFullYear()} りぴ（RIPI）
         </p>
       </div>
@@ -493,16 +491,25 @@ const desc = `${startYM}からカルダノのステークプール（JSP・RPSP�
           })(t0);
         }
 
-        // Progress line, header state, gentle parallax on the hero art.
+        // Progress line, header state, parallax layers, and the cubes turning with the scroll.
         var bar = document.querySelector('.progress'), head = document.querySelector('.head');
-        var par = document.querySelector('[data-parallax]'), busy = false;
+        var layers = [].slice.call(document.querySelectorAll('[data-parallax]')), busy = false;
         function onScroll() {
           if (busy) return; busy = true;
           requestAnimationFrame(function () {
             var y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
             bar.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
             head.classList.toggle('is-stuck', y > 24);
-            if (par && !reduce && y < innerHeight * 1.2) par.style.transform = 'translate3d(0,' + (y * +par.dataset.parallax).toFixed(1) + 'px,0)';
+            if (!reduce) {
+              document.documentElement.style.setProperty('--turn', (y * 0.12).toFixed(1) + 'deg');
+              layers.forEach(function (el) {
+                var r = el.getBoundingClientRect();
+                if (r.bottom < -200 || r.top > innerHeight + 200) return;
+                // Offset from the element's own resting place, so layers drift apart only while on screen.
+                var base = el.closest('.hero') ? y : (r.top + r.height / 2 - innerHeight / 2);
+                el.style.translate = '0 ' + (base * +el.dataset.parallax * (el.closest('.hero') ? 1 : -1)).toFixed(1) + 'px';
+              });
+            }
             busy = false;
           });
         }
