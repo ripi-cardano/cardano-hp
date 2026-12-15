@@ -74,6 +74,12 @@ if (drep.registeredAt) {
 chain.sort((a, b) => a.epoch - b.epoch);
 chain.push({ epoch: pool.lastEpoch + 1, when: '今日', year: now.getUTCFullYear(), tag: '次のブロック', title: '次は、これから', text: '次のブロックは、これから作ります。よければ、ここから一緒に。', next: true });
 
+// The Cardano mark, drawn as a crest of dots (approximate ring layout).
+const crest: { x: number; y: number; r: number }[] = [];
+for (const [count, dist, r, off] of [[6, 11, 5, 0], [6, 22, 3.9, 0], [6, 19, 3, 30], [12, 34, 2.2, 15], [6, 44, 1.7, 0]] as number[][]) {
+  for (let k = 0; k < count; k++) { const a = ((off + (360 / count) * k) * Math.PI) / 180; crest.push({ x: +(Math.cos(a) * dist).toFixed(2), y: +(Math.sin(a) * dist).toFixed(2), r }); }
+}
+
 const title = 'りぴ｜カルダノのステークプール運営・DRep';
 const desc = `${startYear}年からカルダノのステークプール（JSP・RPSP）を運営している、りぴのサイトです。手数料は0%、これまでに作ったブロックは${int(total.blocks)}。DRepとしては、ADAの価格が上がることをいちばんに考えて投票します。`;
 ---
@@ -119,13 +125,31 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             <div class="ly ly-room">
               <img src={asset('img/room.webp')} srcset={`${asset('img/room-860.webp')} 860w, ${asset('img/room.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 170vw, 80vh" width="1400" height="1768" alt="座敷の縁側に座るりぴ。庭の空に、光る立方体が連なっている墨絵" />
             </div>
-            <div class="shoji" aria-hidden="true"><div class="pn l"></div><div class="pn r"></div></div>
-            <div class="ly ly-gate">
-              <img src={asset('img/gate.webp')} srcset={`${asset('img/gate-860.webp')} 860w, ${asset('img/gate.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。開いた門の奥に母屋が見え、屋根の上に光る立方体が連なっている墨絵" fetchpriority="high" />
+            <div class="shoji">
+              {['l', 'r'].map((side) => (
+                <div class={`pn ${side}`}>
+                  <svg class="crest" viewBox="-50 -50 100 100" aria-hidden="true">
+                    <defs><filter id={`glow-${side}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.7" /></filter></defs>
+                    <g filter={`url(#glow-${side})`}>{crest.map((c) => <circle cx={c.x} cy={c.y} r={c.r} />)}</g>
+                  </svg>
+                  <p class="tan">{side === 'r' ? 'ADAの価格を、いちばんに。' : 'そう決めて、DRepになりました。'}</p>
+                </div>
+              ))}
             </div>
+            <div class="ly ly-gate">
+              <div class="gimg">
+                <img src={asset('img/gate.webp')} srcset={`${asset('img/gate-860.webp')} 860w, ${asset('img/gate.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。開いた門の奥に母屋が見え、屋根の上に光る立方体が連なっている墨絵" fetchpriority="high" />
+                <svg class="path" viewBox="0 0 100 126.3" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 125 C 48.5 116, 51.5 110, 50 104 S 49.4 96, 50 92.5" /></svg>
+                <div class="scan" aria-hidden="true"><i></i><span>JSP・RPSP　稼働 {years}年{restMonths > 0 ? `${restMonths}か月` : ''}</span></div>
+              </div>
+            </div>
+            <p class="g-cap c1 card">カルダノの話は、<br />技術や開発のことばかり。</p>
+            <p class="g-cap c2 card">でも、持っている側が<br />いちばん気になるのは、価格ですよね。</p>
+            <p class="ann a1" aria-hidden="true">カルダノのブロックチェーン<small>{int(total.blocks)} ブロック</small></p>
+            <p class="ann a2" aria-hidden="true">りぴ<small>プール運営・DRep</small></p>
             <div class="g-greet card">
               <h2>ようこそ。りぴです。</h2>
-              <p>動画を見て来てくれた方、ありがとうございます。ゆっくり見ていってください。</p>
+              <p>{startYear}年から、ここでプールを動かしています。まずは、どんな人間か見ていってください。</p>
             </div>
           </div>
           <h1 class="g-title"><span>技術はすごい。</span><span>で、価格は？</span></h1>
@@ -532,75 +556,94 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           })(t0);
         }
 
-        // Progress line, header state, parallax layers, and the cubes turning with the scroll.
-        var bar = document.querySelector('.progress'), head = document.querySelector('.head');
-        var layers = [].slice.call(document.querySelectorAll('[data-parallax]')), busy = false;
-        function onScroll() {
-          if (busy) return; busy = true;
-          requestAnimationFrame(function () {
-            var y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
-            bar.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
-            head.classList.toggle('is-stuck', y > 24);
-            if (!reduce) {
-              document.documentElement.style.setProperty('--turn', (y * 0.12).toFixed(1) + 'deg');
-              layers.forEach(function (el) {
-                var r = el.getBoundingClientRect();
-                if (r.bottom < -200 || r.top > innerHeight + 200) return;
-                // Offset from the element's own resting place, so layers drift apart only while on screen.
-                var base = el.closest('.hero') ? y : (r.top + r.height / 2 - innerHeight / 2);
-                el.style.translate = '0 ' + (base * +el.dataset.parallax * (el.closest('.hero') ? 1 : -1)).toFixed(1) + 'px';
-              });
-            }
-            busy = false;
-          });
-        }
-        // ── Scenes: write each one's progress into CSS variables. ──
+        // ── One scroll handler, one frame. Positions are measured once (and on resize), never while scrolling. ──
         var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
         var ease = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+        var win = function (p, a, b, c, d) { return Math.min(clamp((p - a) / (b - a)), 1 - clamp((p - c) / (d - c))); };
+        var bar = document.querySelector('.progress'), head = document.querySelector('.head');
         var gate = document.querySelector('.s-gate'), chain = document.querySelector('.s-chain');
-        var track = chain && chain.querySelector('.c-track'), blks = chain ? [].slice.call(chain.querySelectorAll('.blk')) : [];
-        var yearEl = chain && chain.querySelector('.c-year'), rail = document.querySelector('.rail');
-        var railNodes = rail ? [].slice.call(rail.children) : [];
+        var track = chain.querySelector('.c-track'), blks = [].slice.call(chain.querySelectorAll('.blk'));
+        var yearEl = chain.querySelector('.c-year'), cbar = chain.querySelector('.c-bar i'), rail = document.querySelector('.rail');
+        var railNodes = [].slice.call(rail.children);
         var marks = ['.s-gate', '#about', '.s-chain', '#record', '#trust', '#drep', '#delegate', '#recent', '#faq'].map(function (q) { return document.querySelector(q); });
+        var spin = [].slice.call(document.querySelectorAll('.cube[data-parallax]')).filter(function (c) { return !c.closest('.s-chain'); });
+        var M = {}, blkOn = blks.map(function () { return false; }), lastYear = '', lastCur = -2, stuck = null, railShown = null;
         if (reduce) document.documentElement.classList.add('still');
-        function prog(el) { var r = el.getBoundingClientRect(), total = el.offsetHeight - innerHeight; return total > 0 ? clamp(-r.top / total) : 0; }
-        function scenes() {
-          if (reduce) return;
-          if (gate) {
-            var p = prog(gate), st = gate.style;
-            st.setProperty('--zoom', (1 + 2.6 * ease(clamp(p / 0.34))).toFixed(3));
-            st.setProperty('--gate-o', (1 - clamp((p - 0.25) / 0.1)).toFixed(3));
-            st.setProperty('--title-o', (1 - clamp(p / 0.1)).toFixed(3));
-            var sh = ease(clamp((p - 0.42) / 0.3));
-            st.setProperty('--shoji', sh.toFixed(3));
-            st.setProperty('--room-s', (1.14 - 0.14 * sh).toFixed(3));
-            st.setProperty('--greet', ease(clamp((p - 0.74) / 0.12)).toFixed(3));
-          }
-          if (chain) {
-            var cp = prog(chain), max = track.scrollWidth - innerWidth;
-            var lead = 0.06, tail = 0.06, t = clamp((cp - lead) / (1 - lead - tail));
-            chain.style.setProperty('--tx', (-t * Math.max(0, max)).toFixed(1) + 'px');
-            chain.style.setProperty('--cp', t.toFixed(3));
-            var inView = chain.getBoundingClientRect().top < innerHeight * 0.55, year = null;
-            blks.forEach(function (b) {
-              var x = b.getBoundingClientRect().left;
-              var on = inView && x < innerWidth * 0.72;
-              b.classList.toggle('on', on);
-              if (on) year = b.dataset.year;
-            });
-            if (year && yearEl.textContent !== year) yearEl.textContent = year;
-          }
-          if (rail) {
-            var mid = innerHeight * 0.5, cur = -1;
-            marks.forEach(function (m, i) { if (m && m.getBoundingClientRect().top <= mid) cur = i; });
-            railNodes.forEach(function (n, i) { n.classList.toggle('on', i < cur); n.classList.toggle('now', i === cur); });
-            rail.style.setProperty('--rp', (cur <= 0 ? 0 : cur / (railNodes.length - 1)).toFixed(3));
-            rail.classList.toggle('show', scrollY > innerHeight * 0.6);
-          }
+        function top(el) { return el.getBoundingClientRect().top + scrollY; }
+        function measure() {
+          M.vh = innerHeight; M.vw = innerWidth;
+          M.max = document.documentElement.scrollHeight - innerHeight;
+          M.gateTop = top(gate); M.gateLen = gate.offsetHeight - innerHeight;
+          M.chainTop = top(chain); M.chainLen = chain.offsetHeight - innerHeight;
+          M.trackMax = Math.max(0, track.scrollWidth - innerWidth);
+          M.blkX = blks.map(function (b) { return b.offsetLeft; });
+          M.marks = marks.map(function (m) { return m ? top(m) : Infinity; });
+          M.spin = spin.map(function (c) { return top(c); });
+          frame();
         }
-        addEventListener('scroll', function () { onScroll(); scenes(); }, { passive: true });
-        addEventListener('resize', scenes);
-        onScroll(); scenes();
+        var queued = false;
+        function frame() {
+          queued = false;
+          var y = scrollY;
+          bar.style.transform = 'scaleX(' + (M.max > 0 ? y / M.max : 0) + ')';
+          var st = y > 24; if (st !== stuck) { stuck = st; head.classList.toggle('is-stuck', st); }
+          if (reduce) return;
+
+          // Gate: only while it is on screen.
+          if (y < M.gateTop + M.gateLen + M.vh) {
+            var p = clamp((y - M.gateTop) / M.gateLen), g = gate.style;
+            g.setProperty('--zoom', (1 + 2.6 * ease(clamp(p / 0.36))).toFixed(3));
+            g.setProperty('--title-o', (1 - clamp(p / 0.07)).toFixed(3));
+            g.setProperty('--path', (1 - clamp((p - 0.01) / 0.2)).toFixed(3));
+            g.setProperty('--scan', win(p, 0.03, 0.08, 0.22, 0.28).toFixed(3));
+            g.setProperty('--cap1', win(p, 0.06, 0.1, 0.17, 0.2).toFixed(3));
+            g.setProperty('--cap2', win(p, 0.21, 0.25, 0.32, 0.35).toFixed(3));
+            g.setProperty('--gate-o', (1 - clamp((p - 0.31) / 0.08)).toFixed(3));
+            g.setProperty('--crest', win(p, 0.37, 0.44, 0.76, 0.8).toFixed(3));
+            g.setProperty('--tan1', win(p, 0.4, 0.44, 0.74, 0.78).toFixed(3));
+            g.setProperty('--tan2', win(p, 0.45, 0.49, 0.74, 0.78).toFixed(3));
+            var sh = ease(clamp((p - 0.56) / 0.24));
+            g.setProperty('--shoji', sh.toFixed(3));
+            g.setProperty('--room-s', (1.14 - 0.14 * sh).toFixed(3));
+            g.setProperty('--ann', ease(clamp((p - 0.8) / 0.06)).toFixed(3));
+            g.setProperty('--greet', ease(clamp((p - 0.86) / 0.08)).toFixed(3));
+          }
+
+          // Chain: move the strip with one transform; switch a block on only when its state changes.
+          if (y > M.chainTop - M.vh && y < M.chainTop + M.chainLen + M.vh) {
+            var cp = clamp((y - M.chainTop) / M.chainLen), t = clamp((cp - 0.05) / 0.9), tx = t * M.trackMax;
+            track.style.transform = 'translate3d(' + (-tx).toFixed(1) + 'px,0,0)';
+            cbar.style.transform = 'scaleX(' + t.toFixed(3) + ')';
+            var started = y > M.chainTop - M.vh * 0.45, year = '';
+            for (var i = 0; i < blks.length; i++) {
+              var on = started && (M.blkX[i] - tx) < M.vw * 0.72;
+              if (on !== blkOn[i]) { blkOn[i] = on; blks[i].classList.toggle('on', on); }
+              if (on) year = blks[i].dataset.year;
+            }
+            if (year && year !== lastYear) { lastYear = year; yearEl.textContent = year; }
+          }
+
+          // The few free-standing cubes turn only while near the screen.
+          for (var k = 0; k < spin.length; k++) {
+            var d = M.spin[k] - y;
+            if (d > -200 && d < M.vh + 200) spin[k].style.setProperty('--turn', ((M.vh - d) * 0.16).toFixed(1) + 'deg');
+          }
+
+          // Edge chain.
+          var mid = y + M.vh * 0.5, cur = -1;
+          for (var m = 0; m < M.marks.length; m++) if (M.marks[m] <= mid) cur = m;
+          if (cur !== lastCur) {
+            lastCur = cur;
+            railNodes.forEach(function (n, j) { n.classList.toggle('on', j < cur); n.classList.toggle('now', j === cur); });
+            rail.style.setProperty('--rp', (cur <= 0 ? 0 : cur / (railNodes.length - 1)).toFixed(3));
+          }
+          var rs = y > M.vh * 0.6; if (rs !== railShown) { railShown = rs; rail.classList.toggle('show', rs); }
+        }
+        addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
+        var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(measure, 150); });
+        addEventListener('load', measure);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+        measure();
 
         // Copy buttons.
         document.querySelectorAll('.copy').forEach(function (b) {
