@@ -682,3 +682,9 @@ html.still .s-goal .g-greet, html:not(.js) .s-goal .g-greet { display: block; op
 .g-strips .st { font-size: clamp(17px, min(6vw, 3.3svh), 34px); }
 @media (min-aspect-ratio: 4/5) { .g-count { left: 8%; top: 13svh; } .g-strips .st { font-size: clamp(16px, 3.4svh, 36px); } }
 html.still .doors, html:not(.js) .doors, html.still .g-count, html:not(.js) .g-count { display: none; }
+
+/* 庭に積み上がるブロック */
+.pile { position: absolute; left: 47.9%; top: 70.4%; width: 4.2%; height: 0; }
+.gimg .pile img { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: 0; transform: translateY(-70%); transition: opacity 0.22s ease-out, transform 0.38s cubic-bezier(0.3, 1.25, 0.5, 1); }
+.gimg .pile img.on { opacity: 0.96; transform: none; }
+html.still .pile, html:not(.js) .pile { display: none; }

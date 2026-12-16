@@ -110,6 +110,16 @@ const STACK_H = stackMax * CUBE.s + CUBE.t * 2 + 6;
 
 const title = 'りぴ｜カルダノのステークプール運営・DRep';
 const desc = `${startYear}年からカルダノのステークプール（JSP・RPSP）を運営している、りぴのサイトです。手数料は0%、これまでに作ったブロックは${int(total.blocks)}個。ステーキングとDRepへの委任のしかたをまとめています。`;
+// 門の中の庭に積むブロック（下の段から、奥から順に現れる）
+const pile: { x: number; y: number; z: number }[] = [];
+{
+  const n = 5;
+  for (let k = 0; k < n; k++) for (let sum = 0; sum <= 2 * (n - k - 1); sum++) for (let i = 0; i < n - k; i++) {
+    const j = sum - i; if (j < 0 || j >= n - k) continue;
+    pile.push({ x: +((i - j) * 50).toFixed(1), y: +((((i + j) * 0.27 - k * 0.356) / 1.167) * 100).toFixed(1), z: (i + j + k) * 10 + k });
+  }
+}
+
 ---
 <!doctype html>
 <html lang="ja">
@@ -152,7 +162,10 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           <div class="frame">
             <div class="ly ly-gate">
               <div class="gimg">
-                <img src={asset('img/inside.webp')} srcset={`${asset('img/inside-860.webp')} 860w, ${asset('img/inside.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。門の奥に、光る立方体がたくさん積み上がっている墨絵" fetchpriority="high" />
+                <img src={asset('img/inside.webp')} srcset={`${asset('img/inside-860.webp')} 860w, ${asset('img/inside.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。開いた門の奥に、石畳の庭が見える墨絵" fetchpriority="high" />
+                <div class="pile" aria-hidden="true">
+                  {pile.map((c) => <img src={asset('img/cube.webp')} alt="" width="154" height="180" style={`translate:${c.x}% ${c.y}%;z-index:${c.z}`} />)}
+                </div>
                 <div class="doors" aria-hidden="true">
                   <i class="glow"></i>
                   <img class="dl" src={asset('img/door-l.webp')} alt="" />
@@ -168,7 +181,7 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           </div>
           <h1 class="g-strips">
             <span class="st s-a">カルダノのプールを運営している、りぴです。</span>
-            <span class="st s-b">門の中は、今まで作ってきたブロックです。</span>
+            <span class="st s-b">二〇二一年から、一個ずつ作ってきました。</span>
           </h1>
           <div class="g-lead">
             <p class="eyebrow">カルダノのステークプール運営・DRep</p>
@@ -658,7 +671,7 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
         var marks = ['.s-gate', '.s-chain', '.s-goal', '#about', '#record', '#trust', '#drep', '#delegate', '#faq'].map(function (q) { return document.querySelector(q); });
         var spin = [].slice.call(document.querySelectorAll('.cube[data-parallax]')).filter(function (c) { return !c.closest('.s-chain'); });
         var liftEl = document.querySelector('.lift'), lastLift = -1;
-        var gcEl = gate.querySelector('[data-gcount]'), gyEl = gate.querySelector('[data-gyear]'), gcN = +gcEl.getAttribute('data-gcount'), gy0 = +gyEl.textContent, gy1 = new Date().getFullYear(), lastC = -1;
+        var gcEl = gate.querySelector('[data-gcount]'), gyEl = gate.querySelector('[data-gyear]'), gcN = +gcEl.getAttribute('data-gcount'), gy0 = +gyEl.textContent, gy1 = new Date().getFullYear(), lastC = -1, pileEls = gate.querySelectorAll('.pile img'), lastP = -1;
         var goal = document.querySelector('.s-goal'), walker = chain.querySelector('.walker'), lastStep = -1, lastWs = -1;
         var M = {}, blkOn = blks.map(function () { return false; }), lastYear = '', lastCur = -2, stuck = null, railShown = null;
         if (reduce) document.documentElement.classList.add('still');
@@ -688,7 +701,7 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           // Departure: walk up to the gate and through it.
           if (y < M.gateTop + M.gateLen + M.vh) {
             var p = clamp((y - M.gateTop) / M.gateLen), g = gate.style;
-            g.setProperty('--zoom', (1 + 2.3 * ease(clamp((p - 0.22) / 0.62))).toFixed(3));
+            g.setProperty('--zoom', (1 + 1.45 * ease(clamp((p - 0.22) / 0.5))).toFixed(3));
             g.setProperty('--title-o', (1 - clamp(p / 0.06)).toFixed(3));
             g.setProperty('--door', ease(clamp((p - 0.02) / 0.3)).toFixed(3));
             g.setProperty('--st2', ease(clamp((p - 0.4) / 0.06)).toFixed(3));
@@ -696,6 +709,8 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
             g.setProperty('--gate-o', (1 - clamp((p - 0.9) / 0.1)).toFixed(3));
             var cp = clamp((p - 0.44) / 0.4), cv = Math.round(gcN * cp * cp * (3 - 2 * cp));
             if (cv !== lastC) { lastC = cv; gcEl.textContent = cv.toLocaleString('ja-JP'); gyEl.textContent = String(gy0 + Math.round((gy1 - gy0) * cp)); }
+            var pc = Math.round(pileEls.length * clamp((p - 0.44) / 0.4));
+            if (pc !== lastP) { for (var pi = Math.min(pc, lastP < 0 ? 0 : lastP); pi < Math.max(pc, lastP); pi++) pileEls[pi].classList.toggle('on', pi < pc); lastP = pc; }
           }
 
           // Arrival: the shoji at the end of the road opens onto the place we are heading for.
