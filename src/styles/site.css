@@ -716,3 +716,18 @@ html.still .g-caps .c1, html:not(.js) .g-caps .c1 { --o: 1; }
 .g-caps .cap { position: relative; }
 .g-caps .c1 { align-self: start; transform: translateY(calc((1 - var(--o, 0)) * -16px)); }
 @media (min-aspect-ratio: 4/5) { .g-caps { padding: 110px 8% 44px; } .g-caps .c1 { max-width: 30vw; } }
+
+/* 奥へ：四枚の絵を入れ子にして、ひと続きのカメラで進む */
+.ly-gate .gimg, .gimg.g1, .gimg.g2, .gimg.g3, .gimg.g4 { left: 50%; top: 0; bottom: auto; height: 100%; width: auto; aspect-ratio: 1400 / 1768; translate: -50% 0; transform-origin: 0 0; opacity: 1; will-change: transform; }
+.gimg.g2, .gimg.g3, .gimg.g4 { visibility: hidden; }
+.ly-gate::after { display: none; }
+/* 言葉は、左上の札に */
+.g-caps { top: 0; bottom: auto; padding: 78px 4.5% 0; display: grid; background: none; }
+.g-caps::before { display: none; }
+.g-caps .cap, .g-caps .c1 { align-self: start; justify-self: start; max-width: min(88%, 440px); padding: 15px 18px 14px; border-radius: 4px; background: linear-gradient(180deg, #fffaf0, #f8eedd); box-shadow: 0 0 0 1px rgba(58, 46, 38, 0.16), 0 0 0 5px #fbf3e4, 0 0 0 6px rgba(58, 46, 38, 0.22), 0 16px 30px rgba(58, 46, 38, 0.28); transform: translateY(calc((1 - var(--o, 0)) * -10px)); }
+.g-caps h1, .g-caps .big { font-size: clamp(17px, 4.7vw, 22px); line-height: 1.6; letter-spacing: 0.04em; }
+.g-caps .eyebrow { margin-bottom: 6px; font-size: 10.5px; }
+.g-caps .sub { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.75; }
+@media (min-aspect-ratio: 4/5) { .g-caps { padding: 96px 0 0 5vw; } .g-caps .cap, .g-caps .c1 { max-width: min(30vw, 420px); } .g-caps h1, .g-caps .big { font-size: clamp(18px, 3svh, 24px); } }
+html.still .gimg.g1, html:not(.js) .gimg.g1 { transform: none; }
+.ly-gate .gimg, .gimg.g1, .gimg.g2, .gimg.g3, .gimg.g4 { top: -3%; height: 106%; }

@@ -151,25 +151,24 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
         <div class="stage">
           <div class="frame">
             <div class="ly ly-gate">
-              <div class="gimg g4"><img src={asset('img/in-4.webp')} srcset={`${asset('img/in-4-860.webp')} 860w, ${asset('img/in-4.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="いちばん奥。光の球でできたカルダノのマークが水面の上に浮かび、光るブロックの鎖が空へのぼっている墨絵" loading="lazy" /></div>
-              <div class="gimg g3"><img src={asset('img/in-3.webp')} srcset={`${asset('img/in-3-860.webp')} 860w, ${asset('img/in-3.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="太い柱が並ぶ広間。奥に、光があふれる丸い入口がある" loading="lazy" /></div>
-              <div class="gimg g2"><img src={asset('img/in-2.webp')} srcset={`${asset('img/in-2-860.webp')} 860w, ${asset('img/in-2.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="石灯籠が並ぶ参道。奥の建物の入口から光がもれている" loading="lazy" /></div>
+              <div class="gimg g4"><img src={asset('img/in-4.webp')} width="1400" height="1768" alt="いちばん奥。光の球でできたカルダノのマークが水面の上に浮かび、光るブロックの鎖が空へのぼっている墨絵" /></div>
+              <div class="gimg g3"><img src={asset('img/in-3.webp')} width="1400" height="1768" alt="太い柱が並ぶ広間。奥に丸い入口がある" /></div>
+              <div class="gimg g2"><img src={asset('img/in-2.webp')} width="1824" height="2304" alt="石灯籠が並ぶ参道。奥に建物の入口がある" /></div>
               <div class="gimg g1">
-                <img src={asset('img/in-1.webp')} srcset={`${asset('img/in-1-860.webp')} 860w, ${asset('img/in-1.webp')} 1400w`} sizes="(max-aspect-ratio: 4/5) 128vw, 80vh" width="1400" height="1768" alt="武家屋敷の門。開いた門の奥に、灯籠の並ぶ道が続いている墨絵" fetchpriority="high" />
+                <img src={asset('img/in-1.webp')} width="1400" height="1768" alt="武家屋敷の門" fetchpriority="high" />
                 <div class="doors" aria-hidden="true">
                   <i class="glow"></i>
                   <img class="dl" src={asset('img/door-l.webp')} alt="" />
                   <img class="dr" src={asset('img/door-r.webp')} alt="" />
                 </div>
               </div>
-              <i class="bloom" aria-hidden="true"></i>
             </div>
           </div>
           <div class="g-caps">
             <div class="cap c1">
               <p class="eyebrow">カルダノのステークプール運営・DRep</p>
               <h1>りぴです。<br />{startYear}年から、カルダノのプールを運営しています。</h1>
-              <p class="sub">スクロールすると、門が開きます。</p>
+              <p class="sub">スクロールすると、門が開いて奥へ進みます。</p>
             </div>
             <div class="cap c2">
               <p class="big">{years}年{restMonths > 0 ? `${restMonths}か月` : ''}、一度もやめずに続けてきました。</p>
@@ -668,6 +667,19 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
         var marks = ['.s-gate', '.s-chain', '.s-goal', '#about', '#record', '#trust', '#drep', '#delegate', '#faq'].map(function (q) { return document.querySelector(q); });
         var spin = [].slice.call(document.querySelectorAll('.cube[data-parallax]')).filter(function (c) { return !c.closest('.s-chain'); });
         var liftEl = document.querySelector('.lift'), lastLift = -1;
+        var layers = ['.g1', '.g2', '.g3', '.g4'].map(function (q) { return gate.querySelector('.gimg' + q); }), layerOn = [null, null, null, null];
+        // Opening of each picture (centre hx,hy as a fraction of the picture), how small the next picture sits in it (r), and which point of the next picture goes to that centre (qx,qy).
+        var Z = (function () {
+          var hx = [0.5025, 0.5014, 0.5008], hy = [0.707, 0.470, 0.5063], r = [0.47, 0.108, 0.26], qx = [0.5, 0.5008, 0.5], qy = [0.5, 0.5063, 0.34];
+          var rho = [1], ox = [0], oy = [0], fx = [], fy = [], ln = [], t = [0.05];
+          for (var i = 0; i < 3; i++) {
+            rho.push(rho[i] * r[i]); ox.push(ox[i] + rho[i] * (hx[i] - r[i] * qx[i])); oy.push(oy[i] + rho[i] * (hy[i] - r[i] * qy[i]));
+            fx.push((hx[i] - r[i] * qx[i]) / (1 - r[i])); fy.push((hy[i] - r[i] * qy[i]) / (1 - r[i])); ln.push(Math.log(1 / r[i]));
+          }
+          var sum = ln[0] + ln[1] + ln[2];
+          for (var j = 0; j < 3; j++) t.push(t[j] + 0.85 * ln[j] / sum);
+          return { r: r, rho: rho, ox: ox, oy: oy, fx: fx, fy: fy, t: t };
+        })();
         var goal = document.querySelector('.s-goal'), walker = chain.querySelector('.walker'), lastStep = -1, lastWs = -1;
         var M = {}, blkOn = blks.map(function () { return false; }), lastYear = '', lastCur = -2, stuck = null, railShown = null;
         if (reduce) document.documentElement.classList.add('still');
@@ -676,6 +688,7 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           M.vh = innerHeight; M.vw = innerWidth;
           M.max = document.documentElement.scrollHeight - innerHeight;
           M.gateTop = top(gate); M.gateLen = gate.offsetHeight - innerHeight;
+          M.gw = layers[0].offsetWidth; M.gh = layers[0].offsetHeight;
           M.chainTop = top(chain); M.chainLen = chain.offsetHeight - innerHeight;
           M.trackMax = Math.max(0, track.scrollWidth - innerWidth);
           M.goalTop = top(goal); M.goalLen = goal.offsetHeight - innerHeight;
@@ -697,22 +710,23 @@ const desc = `${startYear}年からカルダノのステークプール（JSP・
           // Departure: walk up to the gate and through it.
           if (y < M.gateTop + M.gateLen + M.vh) {
             var p = clamp((y - M.gateTop) / M.gateLen), g = gate.style;
-            var sg = function (a, b) { return clamp((p - a) / (b - a)); }, sq = function (v) { return v * v; }, tri = function (c) { return Math.max(0, 1 - Math.abs(p - c) / 0.035); };
+            var sg = function (a, b) { return clamp((p - a) / (b - a)); };
             g.setProperty('--title-o', (1 - clamp(p / 0.03)).toFixed(3));
-            g.setProperty('--door', ease(sg(0.02, 0.13)).toFixed(3));
-            g.setProperty('--z1', (1 + 2.6 * sq(sg(0.07, 0.3))).toFixed(3));
-            g.setProperty('--o1', (1 - sg(0.25, 0.3)).toFixed(3));
-            g.setProperty('--z2', (1 + 2.1 * sq(sg(0.26, 0.54))).toFixed(3));
-            g.setProperty('--o2', (p < 0.24 ? 0 : 1 - sg(0.49, 0.54)).toFixed(3));
-            g.setProperty('--z3', (1 + 2.3 * sq(sg(0.5, 0.77))).toFixed(3));
-            g.setProperty('--o3', (p < 0.48 ? 0 : 1 - sg(0.72, 0.77)).toFixed(3));
-            g.setProperty('--z4', (1 + 0.07 * ease(sg(0.72, 1))).toFixed(3));
-            g.setProperty('--o4', (p < 0.71 ? 0 : 1).toFixed(0));
-            g.setProperty('--bloom', (0.85 * Math.max(tri(0.275), tri(0.515), tri(0.745))).toFixed(3));
-            g.setProperty('--c1', (1 - sg(0.13, 0.18)).toFixed(3));
-            g.setProperty('--c2', Math.min(sg(0.3, 0.34), 1 - sg(0.46, 0.5)).toFixed(3));
-            g.setProperty('--c3', Math.min(sg(0.55, 0.59), 1 - sg(0.69, 0.73)).toFixed(3));
-            g.setProperty('--c4', sg(0.78, 0.82).toFixed(3));
+            g.setProperty('--door', ease(sg(0.015, 0.1)).toFixed(3));
+            // One continuous camera move: each picture sits inside the opening of the one before it.
+            var k = p < Z.t[1] ? 0 : p < Z.t[2] ? 1 : 2, u = sg(Z.t[k], Z.t[k + 1]);
+            if (k === 0) u = u * u * (2 - u); if (k === 2) u = 1 - (1 - u) * (1 - u);
+            var mz = Math.pow(1 / Z.r[k], u), ca = mz / Z.rho[k], cbx = mz * (-Z.ox[k] / Z.rho[k]) + Z.fx[k] * (1 - mz), cby = mz * (-Z.oy[k] / Z.rho[k]) + Z.fy[k] * (1 - mz);
+            layers[2].style.opacity = k === 2 ? (1 - clamp((u - 0.5) / 0.45)).toFixed(3) : '1';
+            for (var li = 0; li < 4; li++) {
+              var on = li >= k - 1 && li <= k + 2;
+              if (on) layers[li].style.transform = 'translate3d(' + ((ca * Z.ox[li] + cbx) * M.gw).toFixed(2) + 'px,' + ((ca * Z.oy[li] + cby) * M.gh).toFixed(2) + 'px,0) scale(' + (ca * Z.rho[li]).toFixed(5) + ')';
+              if (layerOn[li] !== on) { layerOn[li] = on; layers[li].style.visibility = on ? 'visible' : 'hidden'; }
+            }
+            g.setProperty('--c1', (1 - sg(0.1, 0.14)).toFixed(3));
+            g.setProperty('--c2', Math.min(sg(0.17, 0.21), 1 - sg(0.5, 0.54)).toFixed(3));
+            g.setProperty('--c3', Math.min(sg(0.6, 0.64), 1 - sg(0.8, 0.84)).toFixed(3));
+            g.setProperty('--c4', sg(0.88, 0.92).toFixed(3));
             g.setProperty('--gate-o', (1 - sg(0.95, 1)).toFixed(3));
           }
 
