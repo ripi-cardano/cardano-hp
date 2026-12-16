@@ -688,3 +688,13 @@ html.still .doors, html:not(.js) .doors, html.still .g-count, html:not(.js) .g-c
 .gimg .pile img { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: 0; transform: translateY(-70%); transition: opacity 0.22s ease-out, transform 0.38s cubic-bezier(0.3, 1.25, 0.5, 1); }
 .gimg .pile img.on { opacity: 0.96; transform: none; }
 html.still .pile, html:not(.js) .pile { display: none; }
+
+/* 門から奥へ、四つの場面をくぐっていく */
+.s-gate { height: 560svh; }
+.gimg.g1 { transform: scale(var(--z1, 1)); transform-origin: 50% 71.5%; opacity: var(--o1, 1); }
+.gimg.g2 { transform: scale(var(--z2, 1)); transform-origin: 50% 46%; opacity: var(--o2, 0); }
+.gimg.g3 { transform: scale(var(--z3, 1)); transform-origin: 50% 50%; opacity: var(--o3, 0); }
+.gimg.g4 { transform: scale(var(--z4, 1)); transform-origin: 50% 34%; opacity: var(--o4, 0); }
+.ly-gate .bloom { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 50%, #fffdf2 0%, rgba(255, 248, 224, 0.92) 45%, rgba(255, 244, 214, 0.55) 100%); opacity: var(--bloom, 0); pointer-events: none; }
+html.still .gimg.g2, html.still .gimg.g3, html.still .gimg.g4, html:not(.js) .gimg.g2, html:not(.js) .gimg.g3, html:not(.js) .gimg.g4, html.still .bloom, html:not(.js) .bloom { display: none; }
+.gimg.g2, .gimg.g3, .gimg.g4 { width: auto; height: 100%; }
