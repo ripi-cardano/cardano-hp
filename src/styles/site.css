@@ -657,3 +657,11 @@ html.still .s-goal .g-greet, html:not(.js) .s-goal .g-greet { display: block; op
 .gimg img.goer { bottom: 4.5%; height: 16%; }
 .s-gate .g-hint { left: 6%; translate: 0 0; align-items: flex-start; background: none; padding: 0; bottom: 22px; }
 .s-gate .g-hint i { margin-left: 6px; }
+
+/* 後ろ姿は歩かせない。三か所に、ぼんやり現れては消えるだけ */
+.gimg img.goer { transform: none; rotate: none !important; margin-bottom: 0 !important; filter: blur(0.7px); will-change: opacity; }
+.gimg img.goer.g1 { bottom: 4.5%; height: 16%; opacity: calc(clamp(0, (0.16 - var(--go, 0)) * 9, 1) * 0.8); }
+.gimg img.goer.g2 { bottom: 17%; height: 10.5%; opacity: calc(clamp(0, min((var(--go, 0) - 0.3) * 9, (0.64 - var(--go, 0)) * 9), 1) * 0.72); }
+.gimg img.goer.g3 { bottom: 27.5%; height: 6.4%; opacity: calc(clamp(0, min((var(--go, 0) - 0.64) * 9, (0.95 - var(--go, 0)) * 9), 1) * 0.62); }
+.walker img { filter: none; opacity: 0.85; }
+.s-goal .g-strips { opacity: calc(1 - var(--greet, 0) * 1.4); }
