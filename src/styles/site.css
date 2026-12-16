@@ -731,3 +731,4 @@ html.still .g-caps .c1, html:not(.js) .g-caps .c1 { --o: 1; }
 @media (min-aspect-ratio: 4/5) { .g-caps { padding: 96px 0 0 5vw; } .g-caps .cap, .g-caps .c1 { max-width: min(30vw, 420px); } .g-caps h1, .g-caps .big { font-size: clamp(18px, 3svh, 24px); } }
 html.still .gimg.g1, html:not(.js) .gimg.g1 { transform: none; }
 .ly-gate .gimg, .gimg.g1, .gimg.g2, .gimg.g3, .gimg.g4 { top: -3%; height: 106%; }
+.ly-gate { opacity: 1; }
