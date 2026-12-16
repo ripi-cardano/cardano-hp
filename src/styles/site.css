@@ -699,27 +699,20 @@ html.still .pile, html:not(.js) .pile { display: none; }
 html.still .gimg.g2, html.still .gimg.g3, html.still .gimg.g4, html:not(.js) .gimg.g2, html:not(.js) .gimg.g3, html:not(.js) .gimg.g4, html.still .bloom, html:not(.js) .bloom { display: none; }
 .gimg.g2, .gimg.g3, .gimg.g4 { width: auto; height: 100%; }
 
-/* 最初の画面：止まった一枚。誰が・どれだけ・何を見ればいいか */
-.hero2 { position: relative; padding: 92px 0 44px; background: linear-gradient(180deg, #f6ecdc 0%, var(--paper) 100%); }
-.hero2 .wrap { display: grid; gap: 26px; }
-.hero2 h1 { margin-top: 12px; font-family: var(--serif); font-weight: 700; font-size: clamp(25px, 6.6vw, 40px); line-height: 1.55; letter-spacing: 0.03em; }
-.hero2 .lead { margin-top: 14px; font-size: 15px; line-height: 1.95; color: var(--sepia); }
-.h2-facts { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.h2-facts li { display: grid; gap: 2px; padding: 14px 14px 12px; border-radius: 14px; background: var(--sheet); box-shadow: 0 0 0 1px rgba(58, 46, 38, 0.07), var(--lift-1); }
-.h2-facts .k { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--sepia); }
-.h2-facts .v { font-family: var(--serif); font-weight: 700; font-size: clamp(27px, 7.6vw, 38px); line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.h2-facts .v small { font-size: 0.45em; margin: 0 2px; }
-.h2-facts .n { font-size: 11.5px; color: var(--sepia); line-height: 1.5; }
-.h2-btns { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
-.h2-art { border-radius: 18px; overflow: hidden; aspect-ratio: 5 / 4; box-shadow: var(--lift-2); }
-.h2-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 66%; }
-@media (min-width: 900px) {
-  .hero2 { padding: 120px 0 70px; }
-  .hero2 .wrap { grid-template-columns: 1.1fr 0.9fr; align-items: center; gap: 56px; }
-  .h2-art { aspect-ratio: 4 / 5; }
-  .h2-art img { object-position: 50% 80%; }
-}
-.s-gate { height: 400svh; }
-.s-gate .g-strips .s-a { --o: 1; }
-.hero2 + .s-chain { margin-top: 0; }
-@media (min-width: 900px) { .hero2 { padding: 104px 0 56px; } .hero2 h1 { font-size: clamp(26px, 2.5vw, 34px); } .h2-art { aspect-ratio: 1 / 1; } }
+/* 場面ごとに、ひとつだけ伝える言葉 */
+.s-gate { height: 640svh; }
+.g-caps { position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; padding: 90px 6% 34px; background: linear-gradient(180deg, transparent 0%, rgba(248, 240, 229, 0.86) 38%, rgba(248, 240, 229, 0.97) 100%); pointer-events: none; display: grid; }
+.g-caps .cap { grid-area: 1 / 1; align-self: end; max-width: 620px; opacity: var(--o, 0); transform: translateY(calc((1 - var(--o, 0)) * 16px)); }
+.g-caps .c1 { --o: var(--c1, 1); } .g-caps .c2 { --o: var(--c2, 0); } .g-caps .c3 { --o: var(--c3, 0); } .g-caps .c4 { --o: var(--c4, 0); }
+.g-caps h1, .g-caps .big { font-family: var(--serif); font-weight: 700; font-size: clamp(23px, 6.2vw, 38px); line-height: 1.55; letter-spacing: 0.03em; color: var(--ink); }
+.g-caps .eyebrow { margin-bottom: 8px; font-size: 11px; letter-spacing: 0.1em; }
+.g-caps .sub { margin-top: 10px; font-size: 14.5px; line-height: 1.85; color: var(--sepia); font-weight: 500; }
+.s-gate .g-hint { display: none; }
+@media (min-aspect-ratio: 4/5) { .g-caps { padding: 110px 8% 44px; } .g-caps h1, .g-caps .big { font-size: clamp(26px, 4.6svh, 40px); } }
+html.still .g-caps .c2, html.still .g-caps .c3, html.still .g-caps .c4, html:not(.js) .g-caps .c2, html:not(.js) .g-caps .c3, html:not(.js) .g-caps .c4 { display: none; }
+html.still .g-caps .c1, html:not(.js) .g-caps .c1 { --o: 1; }
+.g-caps { top: 0; padding: 96px 6% 34px; background: none; }
+.g-caps::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(180deg, transparent 0%, rgba(248, 240, 229, 0.86) 42%, rgba(248, 240, 229, 0.97) 100%); opacity: calc(1 - var(--c1, 1)); }
+.g-caps .cap { position: relative; }
+.g-caps .c1 { align-self: start; transform: translateY(calc((1 - var(--o, 0)) * -16px)); }
+@media (min-aspect-ratio: 4/5) { .g-caps { padding: 110px 8% 44px; } .g-caps .c1 { max-width: 30vw; } }
